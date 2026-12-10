@@ -578,7 +578,7 @@
       vertexColors: true,
     });
     if (registry) {
-      registry.nightEmissives.push({ mat: cityMat, dayIntensity: 0.0, nightIntensity: 0.9 });
+      registry.nightEmissives.push({ mat: cityMat, dayIntensity: 0.0, nightIntensity: 1.5 });
     }
 
     // 3 个深度带：越远越淡（大气透视）
@@ -608,7 +608,7 @@
         seed: i,
       });
     }
-    parent.add(new THREE.Mesh(buildCityGeometry(THREE, buildings), cityMat));
+    parent.add(new THREE.Mesh(buildCityGeometry(THREE, buildings, cityTex), cityMat));
   }
 
   /**
@@ -616,7 +616,7 @@
    * 每 3.2m 一列窗、每 3.4m 一层；屋顶面采样贴图左上角的纯色区。
    * 每栋楼带随机 UV 偏移，避免相邻楼的窗格对齐成一片。
    */
-  function buildCityGeometry(THREE, buildings) {
+  function buildCityGeometry(THREE, buildings, cityTex) {
     const box = new THREE.BoxGeometry(1, 1, 1);
     const bp = box.attributes.position;
     const bn = box.attributes.normal;
@@ -634,8 +634,6 @@
       const base = positions.length / 3;
       const cos = Math.cos(b.rotY);
       const sin = Math.sin(b.rotY);
-      const uOff = (b.seed * 0.37) % 1;
-      const vOff = (b.seed * 0.61) % 1;
       c.setHex(b.tone);
 
       for (let i = 0; i < bp.count; i++) {
@@ -653,7 +651,13 @@
           uvs.push(0.03, 0.985); // 屋顶
         } else {
           const faceW = Math.abs(nx) > 0.5 ? b.d : b.w;
-          uvs.push((bu.getX(i) * faceW) / 3.2 + uOff, (bu.getY(i) * b.h) / 3.4 + vOff);
+          // 贴图 1 个周期 = cols 列窗 x rows 层，所以"一列窗 3.2m"只占 1/cols 个 u。
+          // 立面 UV 限制在 [0.1, 0.95] 内：既碰不到左上角的屋顶纯色采样区，也不会回绕。
+          const uSpan = faceW / (3.2 * cityTex.cols);
+          const vSpan = b.h / (3.4 * cityTex.rows);
+          const u0 = 0.1 + ((b.seed * 0.37) % 1) * Math.max(0, 0.88 - uSpan);
+          const v0 = 0.1 + ((b.seed * 0.61) % 1) * Math.max(0, 0.85 - vSpan);
+          uvs.push(u0 + bu.getX(i) * uSpan, v0 + bu.getY(i) * vSpan);
         }
         colors.push(c.r, c.g, c.b);
       }

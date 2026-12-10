@@ -957,13 +957,13 @@
       for (let c = 0; c < cols; c++) {
         const x = c * cw + cw * 0.22;
         const y = r * ch + ch * 0.24;
-        const w = cw * 0.56;
-        const h = ch * 0.48;
+        const w = cw * 0.62;
+        const h = ch * 0.56;
         ctx.fillStyle = 'rgba(62, 74, 90, 0.85)';
         ctx.fillRect(x, y, w, h);
 
-        // 夜间亮灯：约 38% 的窗亮
-        if ((r * 31 + c * 17) % 100 < 38) {
+        // 夜间亮灯：约 52% 的窗亮
+        if ((r * 31 + c * 17) % 100 < 52) {
           const warm = (r * 13 + c * 7) % 100;
           const col = warm < 70 ? '255,214,150' : '206,224,255';
           ectx.fillStyle = `rgba(${col},0.95)`;
@@ -989,7 +989,7 @@
     emissiveMap.wrapS = THREE.RepeatWrapping;
     emissiveMap.wrapT = THREE.RepeatWrapping;
 
-    const res = { map, emissiveMap };
+    const res = { map, emissiveMap, cols, rows };
     cache.set('cityWindow', res);
     return res;
   }
