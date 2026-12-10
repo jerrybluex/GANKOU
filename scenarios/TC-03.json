@@ -1,0 +1,15 @@
+{
+  "id": "TC-03",
+  "name": "数据冻结(模拟量)",
+  "fault_type": "freeze_analog",
+  "signal_kind": "4-20mA",
+  "default_point": "PH-01.PRESS",
+  "inject": {
+    "mode": "freeze",
+    "duration_s": 600
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 60,
+  "rules": ["L1.constant_value_freeze"],
+  "description": "模拟量输出保持常量，持续 10 min，触发 L1 同值持续时长硬判据。"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "TC-12",
+  "name": "丢包",
+  "fault_type": "packet_loss",
+  "signal_kind": "RS485",
+  "default_point": "GT-01.WEIGHT",
+  "inject": {
+    "mode": "drop_frames",
+    "drop_rate": 0.2
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 60,
+  "rules": ["L1.capture_rate_low"],
+  "description": "485 轮询丢帧率提升至 20%，实际采集率降至 0.80（低于 0.85 门限），触发 L1 采集率硬判据。"
+}

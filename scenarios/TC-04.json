@@ -1,0 +1,15 @@
+{
+  "id": "TC-04",
+  "name": "数据冻结(485)",
+  "fault_type": "freeze_rs485",
+  "signal_kind": "RS485",
+  "default_point": "YD-04.WIND",
+  "inject": {
+    "mode": "freeze_register",
+    "duration_s": 600
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 60,
+  "rules": ["L1.constant_value_freeze"],
+  "description": "485 从站寄存器返回固定值且通信响应正常，触发 L1 同值持续时长硬判据。"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "TC-07",
+  "name": "越量程",
+  "fault_type": "over_range",
+  "signal_kind": "4-20mA",
+  "default_point": "PH-02.FLOW",
+  "inject": {
+    "mode": "constant_ma",
+    "current_ma": 22,
+    "range_ma": 20
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 5,
+  "rules": ["L1.range_exceeded"],
+  "description": "模拟量输出设定 22 mA（量程 4-20 mA），瞬间触发 L1 量程合理性硬判据。"
+}

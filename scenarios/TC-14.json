@@ -1,0 +1,16 @@
+{
+  "id": "TC-14",
+  "name": "液位流量机理失衡",
+  "fault_type": "mass_balance_violation",
+  "signal_kind": "4-20mA",
+  "default_point": "PH-02.FLOW",
+  "inject": {
+    "mode": "physics_mismatch",
+    "flow_bias": -60,
+    "duration_s": 240
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 120,
+  "rules": ["L3.physics_balance_fail", "L2.baseline_deviation"],
+  "description": "泵阀开启且蓄水罐液位持续下降，但管道流量计报接近零值，L3 物理机理约束检出量值失真。"
+}

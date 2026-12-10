@@ -1,0 +1,15 @@
+{
+  "id": "TC-08",
+  "name": "变位器断线",
+  "fault_type": "di_open",
+  "signal_kind": "DI",
+  "default_point": "CR-03.DOOR",
+  "inject": {
+    "mode": "di_stuck",
+    "state": "open_fault"
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 10,
+  "rules": ["L1.di_circuit_open"],
+  "description": "干接点通道断开，触发 L1 链路活性硬判据，立即判为不可信。"
+}

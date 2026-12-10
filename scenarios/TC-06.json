@@ -1,0 +1,17 @@
+{
+  "id": "TC-06",
+  "name": "宽带噪声脉冲",
+  "fault_type": "impulse_noise",
+  "signal_kind": "4-20mA",
+  "default_point": "YD-01.PM10",
+  "inject": {
+    "mode": "impulse",
+    "amp_pct_fs": 5,
+    "interval_s": 30,
+    "duration_s": 240
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 120,
+  "rules": ["L4.unsupervised_score_high", "L3.consistency_vote_fail"],
+  "description": "模拟量输出随机脉冲，幅值 5% FS，间隔 30 s，触发 L4 峭度/差分方差异常与 L3 互证。"
+}

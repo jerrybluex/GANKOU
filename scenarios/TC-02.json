@@ -1,0 +1,16 @@
+{
+  "id": "TC-02",
+  "name": "量程漂移",
+  "fault_type": "span_drift",
+  "signal_kind": "4-20mA",
+  "default_point": "SS-01.TEMP",
+  "inject": {
+    "mode": "scale",
+    "gain": 0.98,
+    "duration_s": 600
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 300,
+  "rules": ["L2.baseline_deviation", "L4.unsupervised_score_high"],
+  "description": "模拟量输出按 0.98 比例压缩，持续 10 min，检验量程偏差在线识别能力。"
+}

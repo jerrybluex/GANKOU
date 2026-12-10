@@ -1,0 +1,15 @@
+{
+  "id": "TC-16",
+  "name": "计数数据重复",
+  "fault_type": "counter_duplicate",
+  "signal_kind": "RS485",
+  "default_point": "GT-03.LPR",
+  "inject": {
+    "mode": "counter_repeat",
+    "repeat_frames": 6
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 60,
+  "rules": ["L1.counter_duplicate_frame"],
+  "description": "闸口车牌识别计数连续上报重复帧且序号停滞，触发 L1 计数重复与活性硬判据。"
+}

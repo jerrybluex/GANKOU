@@ -1,0 +1,17 @@
+{
+  "id": "TC-05",
+  "name": "工频干扰",
+  "fault_type": "power_line_hum",
+  "signal_kind": "4-20mA",
+  "default_point": "CR-01.CO",
+  "inject": {
+    "mode": "sine",
+    "freq_hz": 50,
+    "amp_pct_fs": 2,
+    "duration_s": 240
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 120,
+  "rules": ["L4.freq_band_energy_ratio", "L2.fast_baseline_jitter"],
+  "description": "模拟量输出叠加 50 Hz 干扰，幅值 2% FS，检验 L4 频域特征与无监督异常检测。"
+}

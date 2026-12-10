@@ -1,0 +1,15 @@
+{
+  "id": "TC-15",
+  "name": "开关量抖动/跳变",
+  "fault_type": "di_chatter",
+  "signal_kind": "DI",
+  "default_point": "CR-04.LIGHT",
+  "inject": {
+    "mode": "di_chatter",
+    "freq_hz": 5
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 10,
+  "rules": ["L1.di_signal_chatter"],
+  "description": "廊道照明/道闸限位干接点高频抖动跳变，触发 L1 开关量抖动判据。"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "TC-09",
+  "name": "变位器粘连",
+  "fault_type": "di_stuck_closed",
+  "signal_kind": "DI",
+  "default_point": "SS-03.PD",
+  "inject": {
+    "mode": "di_stuck",
+    "state": "closed_stuck"
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 10,
+  "rules": ["L1.di_contact_stuck"],
+  "description": "干接点通道常闭粘连，触发 L1 开关量异常硬判据。"
+}

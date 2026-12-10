@@ -1,0 +1,15 @@
+{
+  "id": "TC-17",
+  "name": "变化率越限野值",
+  "fault_type": "rate_of_change_spike",
+  "signal_kind": "4-20mA",
+  "default_point": "PH-01.PRESS",
+  "inject": {
+    "mode": "slew_spike",
+    "step_pct_fs": 52
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 5,
+  "rules": ["L1.rate_of_change_exceeded"],
+  "description": "单步斜率超过物理可能最大变化率，触发 L1 变化率硬判据（野值判定）。"
+}

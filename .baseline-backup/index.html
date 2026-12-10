@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>阳逻港智慧数字孪生 · Yangluo Port 4A Digital Twin</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 全屏 WebGL 渲染视口 -->
+  <div id="viewport"></div>
+
+  <!-- 3D 空间投影标牌层 -->
+  <div id="markers-layer"></div>
+
+  <!-- 初始加载遮罩 -->
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <div class="loader-title">阳逻港 4A 级数字孪生引擎</div>
+    <div id="loading-status" class="loader-sub">正在加载实时镜面水体、物理大气与 PBR 光照管线...</div>
+  </div>
+
+  <!-- 工业级海运遥测 HUD -->
+  <div id="hud-root">
+    <!-- 顶部主控条 -->
+    <header class="hud-panel top-bar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <div class="brand-title">阳逻港智慧数字孪生</div>
+          <div class="brand-sub">YANGLUO PORT · PBR REALTIME RENDER</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div id="atmo-group" class="pill-group" role="group" aria-label="大气光照模式">
+          <button class="hud-btn active" data-atmo="day">晴朗白天</button>
+          <button class="hud-btn" data-atmo="golden">黄金日落</button>
+          <button class="hud-btn" data-atmo="mist">江面薄雾</button>
+          <button class="hud-btn" data-atmo="night">智慧夜景</button>
+        </div>
+
+        <button id="btn-play" class="hud-btn hud-btn-solo">⏸ 暂停</button>
+        <button id="btn-speed" class="hud-btn hud-btn-solo" title="切换仿真倍速">1x</button>
+        <button id="btn-quality" class="hud-btn hud-btn-solo active" title="切换 GTAO 接触阴影与电影级后期">画质:极高</button>
+        <button id="btn-bloom" class="hud-btn hud-btn-solo active" title="切换 HDR 泛光">光效</button>
+        <button id="btn-labels" class="hud-btn hud-btn-solo active">标牌</button>
+        <button id="btn-hud" class="hud-btn hud-btn-solo">收起面板</button>
+
+        <span id="sim-clock" class="stat-chip">09:42:00</span>
+        <span id="fps-badge" class="stat-chip">60 FPS</span>
+      </div>
+    </header>
+
+    <!-- 左侧运营监控面板 -->
+    <aside class="hud-panel left-panel">
+      <div>
+        <div class="section-head"><span>港口实时态势</span><span>LIVE</span></div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">今日吞吐量 (TEU)</div>
+            <div id="kpi-teu" class="kpi-val">14,820</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">靠泊 / 航道船舶</div>
+            <div id="kpi-ships" class="kpi-val sm">4 泊位 · 28 江面</div>
+          </div>
+        </div>
+        <div class="kpi-box" style="margin-top: 8px;">
+          <div class="kpi-label">装卸设备在线状态</div>
+          <div id="kpi-cranes" class="kpi-val sm">7/8 岸桥 · 10/12 场桥</div>
+        </div>
+        <div class="yard-progress">
+          <div class="progress-head">
+            <span>陆域堆场利用率</span>
+            <span id="kpi-yard-pct">79%</span>
+          </div>
+          <div class="progress-track">
+            <div id="kpi-yard-bar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head"><span>岸桥泊位定位 (A101-A108)</span></div>
+        <div id="quick-sts-list" class="quick-grid"></div>
+      </div>
+
+      <div>
+        <div class="section-head"><span>靠泊集装箱船</span></div>
+        <div id="quick-ship-list" class="ship-list"></div>
+      </div>
+
+      <div>
+        <div class="section-head"><span>实时装卸流水</span></div>
+        <div id="event-log" class="event-log"></div>
+      </div>
+    </aside>
+
+    <!-- 右侧设备/船舶实时遥测检查器 -->
+    <section id="inspector-card" class="hud-panel inspector-card hidden">
+      <div class="insp-header">
+        <div>
+          <div id="insp-title" class="insp-title">设备详情</div>
+          <div id="insp-subtitle" class="insp-subtitle">--</div>
+        </div>
+        <button id="insp-close" class="insp-close" title="关闭 (Esc)">×</button>
+      </div>
+      <div id="insp-rows" class="insp-rows"></div>
+      <div class="insp-actions">
+        <button id="insp-focus" class="hud-btn">聚焦定位</button>
+        <button id="insp-toggle" class="hud-btn">暂停该设备</button>
+      </div>
+    </section>
+
+    <!-- 底部机位预设栏 -->
+    <nav id="camera-dock" class="hud-panel camera-dock">
+      <button class="hud-btn active" data-cam="overview">1 全景鸟瞰</button>
+      <button class="hud-btn" data-cam="cranes">2 岸桥特写</button>
+      <button class="hud-btn" data-cam="pier">3 高桩码头</button>
+      <button class="hud-btn" data-cam="yard">4 堆场作业</button>
+      <button class="hud-btn" data-cam="river">5 江面航道</button>
+      <button class="hud-btn" data-cam="east">6 东区散货</button>
+      <div class="dock-divider"></div>
+      <button id="btn-tour" class="hud-btn">自动漫游</button>
+    </nav>
+
+    <div class="hint-tip">左键旋转 · 右键平移 · 滚轮缩放 · 点击岸桥/船舶/场桥/集卡查状态 · H 隐藏界面</div>
+  </div>
+
+  <!-- 各业务模块 (classic defer，无顶层 THREE 调用，兼容 file:// 与 HTTP) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/textures.js"></script>
+  <script defer src="js/environment.js"></script>
+  <script defer src="js/infrastructure.js"></script>
+  <script defer src="js/cranes.js"></script>
+  <script defer src="js/yard.js"></script>
+  <script defer src="js/traffic.js"></script>
+  <script defer src="js/hud.js"></script>
+  <script defer src="js/main.js"></script>
+
+  <!-- 异步加载 Three.js r162 与 4A 级扩展模块 (含备用 CDN 容错) -->
+  <script type="module">
+    async function safeImport(url) {
+      try {
+        return await import(url);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadAddons(basePrefix) {
+      const [ecMod, rpMod, bpMod, opMod, gpMod, spMod, waterMod, skyMod] = await Promise.all([
+        safeImport(`${basePrefix}postprocessing/EffectComposer.js`),
+        safeImport(`${basePrefix}postprocessing/RenderPass.js`),
+        safeImport(`${basePrefix}postprocessing/UnrealBloomPass.js`),
+        safeImport(`${basePrefix}postprocessing/OutputPass.js`),
+        safeImport(`${basePrefix}postprocessing/GTAOPass.js`),
+        safeImport(`${basePrefix}postprocessing/ShaderPass.js`),
+        safeImport(`${basePrefix}objects/Water.js`),
+        safeImport(`${basePrefix}objects/Sky.js`),
+      ]);
+
+      const ThreePost =
+        ecMod && rpMod && bpMod && opMod
+          ? {
+              EffectComposer: ecMod.EffectComposer,
+              RenderPass: rpMod.RenderPass,
+              UnrealBloomPass: bpMod.UnrealBloomPass,
+              OutputPass: opMod.OutputPass,
+              GTAOPass: gpMod ? gpMod.GTAOPass : null,
+              ShaderPass: spMod ? spMod.ShaderPass : null,
+            }
+          : null;
+
+      const ThreeExtras = {
+        Water: waterMod ? waterMod.Water : null,
+        Sky: skyMod ? skyMod.Sky : null,
+      };
+
+      return { ThreePost, ThreeExtras };
+    }
+
+    async function bootstrap() {
+      const statusEl = document.getElementById('loading-status');
+      let THREE = null;
+      let OrbitControls = null;
+      let addons = { ThreePost: null, ThreeExtras: { Water: null, Sky: null } };
+
+      try {
+        THREE = await import('three');
+        const ctrlMod = await import('three/addons/controls/OrbitControls.js');
+        OrbitControls = ctrlMod.OrbitControls;
+        addons = await loadAddons('three/addons/');
+      } catch (err1) {
+        if (statusEl) statusEl.textContent = '主 CDN 连接超时，正在切换备用节点...';
+        try {
+          THREE = await import('https://esm.sh/three@0.162.0');
+          const ctrlMod = await import('https://esm.sh/three@0.162.0/examples/jsm/controls/OrbitControls.js');
+          OrbitControls = ctrlMod.OrbitControls;
+          addons = await loadAddons('https://esm.sh/three@0.162.0/examples/jsm/');
+        } catch (err2) {
+          if (statusEl) {
+            statusEl.textContent = '无法加载 Three.js CDN 资源，请检查网络连通性后刷新页面。';
+          }
+          console.error('Three.js load failed:', err1, err2);
+          return;
+        }
+      }
+
+      // 不修改冻结的 THREE 命名空间对象，独立挂载扩展
+      window.THREE = THREE;
+      window.OrbitControls = OrbitControls;
+      window.ThreePost = addons.ThreePost;
+      window.ThreeExtras = addons.ThreeExtras;
+
+      const start = () => {
+        if (window.PortTwin && typeof window.PortTwin.init === 'function') {
+          window.PortTwin.init();
+        } else {
+          setTimeout(start, 25);
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+      } else {
+        start();
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

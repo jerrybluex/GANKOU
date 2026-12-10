@@ -1,0 +1,14 @@
+{
+  "id": "TC-10",
+  "name": "通信中断",
+  "fault_type": "comm_loss",
+  "signal_kind": "RS485",
+  "default_point": "SS-04.ELEC",
+  "inject": {
+    "mode": "bus_timeout"
+  },
+  "expected_conclusion": "untrusted",
+  "expected_detect_s": 30,
+  "rules": ["L1.heartbeat_timeout"],
+  "description": "485 总线停止响应，本地时刻与报文时标差值超限，触发 L1 心跳新鲜度硬判据。"
+}

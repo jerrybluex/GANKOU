@@ -1,0 +1,16 @@
+{
+  "id": "TC-13",
+  "name": "雾炮喷淋阶跃干扰",
+  "fault_type": "mist_cannon_step",
+  "signal_kind": "4-20mA",
+  "default_point": "YD-01.PM10",
+  "inject": {
+    "mode": "step_down",
+    "drop_pct": 55,
+    "duration_s": 180
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 90,
+  "rules": ["L3.redundancy_correlation_drop", "L4.step_change_anomaly"],
+  "description": "堆场雾炮对着扬尘传感器喷淋导致读数阶跃压低，冗余测点仍高值，L3+L4 识别人为干扰。"
+}

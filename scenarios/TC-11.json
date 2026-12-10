@@ -1,0 +1,16 @@
+{
+  "id": "TC-11",
+  "name": "单路串扰",
+  "fault_type": "single_channel_crosstalk",
+  "signal_kind": "4-20mA",
+  "default_point": "YD-01.PM10",
+  "inject": {
+    "mode": "noise_on_redundant",
+    "amp_pct_fs": 8,
+    "duration_s": 240
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 120,
+  "rules": ["L3.redundancy_correlation_drop", "L4.unsupervised_score_high"],
+  "description": "冗余测点中一路叠加噪声而另一路正常，检验 L3 跨源互证定位异常通道能力。"
+}

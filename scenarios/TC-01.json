@@ -1,0 +1,16 @@
+{
+  "id": "TC-01",
+  "name": "零点漂移",
+  "fault_type": "zero_drift",
+  "signal_kind": "4-20mA",
+  "default_point": "YD-01.PM10",
+  "inject": {
+    "mode": "ramp",
+    "slope_pct_per_min": 2,
+    "duration_s": 300
+  },
+  "expected_conclusion": "suspect",
+  "expected_detect_s": 180,
+  "rules": ["L2.baseline_deviation", "L3.redundancy_correlation_drop"],
+  "description": "模拟量输出叠加 +2%/min 斜坡，持续 5 min，检验双尺度自学习基线与跨源互证对缓慢漂移的检出能力。"
+}

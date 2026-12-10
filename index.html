@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电子哨兵 · 港区监测数据在线校验孪生</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles-sentinel.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 全屏 WebGL 渲染视口 -->
+  <div id="viewport"></div>
+
+  <!-- 3D 空间投影标牌层 -->
+  <div id="markers-layer"></div>
+
+  <!-- 初始加载遮罩 -->
+  <div id="loading-screen">
+    <div class="loader-ring"></div>
+    <div class="loader-title">电子哨兵 · 港区监测数据校验孪生</div>
+    <div id="loading-status" class="loader-sub">正在加载本地离线三维场景、五区域监测点与可信度校验看板...</div>
+  </div>
+
+  <!-- 工业级海运遥测 HUD -->
+  <div id="hud-root">
+    <!-- 顶部主控条 -->
+    <header class="hud-panel top-bar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div>
+          <div class="brand-title">电子哨兵 · 港区数据在线校验孪生</div>
+          <div class="brand-sub">PORT SENTINEL · DATA CREDIBILITY TWIN</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div id="atmo-group" class="pill-group" role="group" aria-label="大气光照模式">
+          <button class="hud-btn active" data-atmo="day">晴朗白天</button>
+          <button class="hud-btn" data-atmo="golden">黄金日落</button>
+          <button class="hud-btn" data-atmo="mist">江面薄雾</button>
+          <button class="hud-btn" data-atmo="night">智慧夜景</button>
+        </div>
+
+        <button id="btn-play" class="hud-btn hud-btn-solo">⏸ 暂停</button>
+        <button id="btn-speed" class="hud-btn hud-btn-solo" title="切换仿真倍速">1x</button>
+        <button id="btn-quality" class="hud-btn hud-btn-solo active" title="切换画质档位：极致 / 均衡 / 流畅">画质:极致</button>
+        <button id="btn-bloom" class="hud-btn hud-btn-solo active" title="切换 HDR 泛光">光效</button>
+        <button id="btn-labels" class="hud-btn hud-btn-solo active">标牌</button>
+        <button id="btn-hud" class="hud-btn hud-btn-solo">收起面板</button>
+
+        <span id="sentinel-source-badge" class="stat-chip sentinel-chip-demo">演示模式·演示数据</span>
+        <button id="btn-sentinel-reports" class="hud-btn hud-btn-solo">试验报表</button>
+        <button id="btn-sentinel-allbadges" class="hud-btn hud-btn-solo" title="显示全部20个测点常驻标牌">全点标牌</button>
+        <span id="sim-clock" class="stat-chip">09:42:00</span>
+        <span id="fps-badge" class="stat-chip">60 FPS</span>
+      </div>
+    </header>
+
+    <!-- 左侧电子哨兵与运营双标签面板 -->
+    <aside class="hud-panel left-panel">
+      <div class="panel-tabs">
+        <button type="button" class="panel-tab-btn active" data-panel-tab="sentinel">电子哨兵</button>
+        <button type="button" class="panel-tab-btn" data-panel-tab="port">港口运营</button>
+      </div>
+
+      <div id="tab-sentinel" class="tab-pane">
+        <div id="sentinel-demo-banner" class="demo-banner">
+          当前为内置演示判定（演示数据）：供现场演练与离线验证，实测指标以 7.3 表为准。
+        </div>
+
+        <div>
+          <div class="section-head"><span>三态监测总览</span><span>20 测点</span></div>
+          <div class="tri-grid">
+            <div class="tri-card tri-normal"><div id="cnt-normal" class="num">20</div><div class="lbl">正常</div></div>
+            <div class="tri-card tri-suspect"><div id="cnt-suspect" class="num">0</div><div class="lbl">可疑</div></div>
+            <div class="tri-card tri-untrusted"><div id="cnt-untrusted" class="num">0</div><div class="lbl">不可信</div></div>
+          </div>
+          <div class="condition-bar">
+            <div class="condition-info">
+              <span id="sentinel-cond-label">工况: 白班·常态装卸</span>
+              <span id="sentinel-baseline-badge" class="cond-badge">基线在线学习</span>
+            </div>
+            <button type="button" id="btn-switch-condition" class="btn-mini">切换工况</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>五区域定位筛选</span></div>
+          <div id="sentinel-zone-filters" class="zone-filter-row"></div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>待复核 / 联动挂起区</span></div>
+          <div id="sentinel-review-list" class="review-list"></div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>故障用例注入 (HIL 共用)</span></div>
+          <div class="inject-form">
+            <select id="sentinel-point-select" class="sentinel-select" aria-label="选择目标测点"></select>
+            <select id="sentinel-scenario-select" class="sentinel-select" aria-label="选择故障用例"></select>
+            <div id="sentinel-scenario-desc" class="inject-desc"></div>
+            <div class="btn-row-3">
+              <button type="button" id="btn-sentinel-inject" class="hud-btn hud-btn-solo btn-danger">注入故障</button>
+              <button type="button" id="btn-sentinel-clear-pt" class="hud-btn hud-btn-solo">撤销该点</button>
+              <button type="button" id="btn-sentinel-clear-all" class="hud-btn hud-btn-solo">全部复归</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <span>告警分级与洪水抑制</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" id="btn-sentinel-hint3" class="btn-mini" title="触发一条三级提示级告警">三级提示</button>
+              <button type="button" id="btn-sentinel-flood" class="btn-mini" title="演示 ISA-18.2 10min >10条自动抑制">洪水测试</button>
+            </div>
+          </div>
+          <div id="sentinel-alarm-list" class="alarm-list"></div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>运维工单闭环与留痕</span></div>
+          <div id="sentinel-wo-list" class="wo-list"></div>
+          <div class="btn-row-2" style="margin-top:6px;">
+            <button type="button" id="btn-export-json" class="hud-btn hud-btn-solo">导出留痕 JSON</button>
+            <button type="button" id="btn-export-csv" class="hud-btn hud-btn-solo">导出留痕 CSV</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head"><span>环节五 · 断网缓存补传</span></div>
+          <div class="link-box">
+            <div id="sentinel-link-state">链路正常（在线实时）</div>
+            <div id="sentinel-link-progress" class="link-stats">产生:0 条 · 已补:0 · 重复:0</div>
+            <div class="btn-row-2">
+              <button type="button" id="btn-offline-start" class="hud-btn hud-btn-solo">模拟断网(10m)</button>
+              <button type="button" id="btn-offline-recover" class="hud-btn hud-btn-solo">恢复并补传</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-port" class="tab-pane hidden">
+      <div>
+        <div class="section-head"><span>港口实时态势</span><span>LIVE</span></div>
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">今日吞吐量 (TEU)</div>
+            <div id="kpi-teu" class="kpi-val">14,820</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">靠泊 / 航道船舶</div>
+            <div id="kpi-ships" class="kpi-val sm">4 泊位 · 28 江面</div>
+          </div>
+        </div>
+        <div class="kpi-box" style="margin-top: 8px;">
+          <div class="kpi-label">装卸设备在线状态</div>
+          <div id="kpi-cranes" class="kpi-val sm">7/8 岸桥 · 10/12 场桥</div>
+        </div>
+        <div class="yard-progress">
+          <div class="progress-head">
+            <span>陆域堆场利用率</span>
+            <span id="kpi-yard-pct">79%</span>
+          </div>
+          <div class="progress-track">
+            <div id="kpi-yard-bar" class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-head"><span>岸桥泊位定位 (A101-A108)</span></div>
+        <div id="quick-sts-list" class="quick-grid"></div>
+      </div>
+
+      <div>
+        <div class="section-head"><span>靠泊集装箱船</span></div>
+        <div id="quick-ship-list" class="ship-list"></div>
+      </div>
+
+      <div>
+        <div class="section-head"><span>实时装卸流水</span></div>
+        <div id="event-log" class="event-log"></div>
+      </div>
+      </div>
+    </aside>
+
+    <!-- 右侧设备/船舶实时遥测检查器 -->
+    <section id="inspector-card" class="hud-panel inspector-card hidden">
+      <div class="insp-header">
+        <div>
+          <div id="insp-title" class="insp-title">设备详情</div>
+          <div id="insp-subtitle" class="insp-subtitle">--</div>
+        </div>
+        <button id="insp-close" class="insp-close" title="关闭 (Esc)">×</button>
+      </div>
+      <div id="insp-rows" class="insp-rows"></div>
+      <div class="insp-actions">
+        <button id="insp-focus" class="hud-btn">聚焦定位</button>
+        <button id="insp-toggle" class="hud-btn">暂停该设备</button>
+      </div>
+    </section>
+
+    <!-- 底部机位预设栏 -->
+    <nav id="camera-dock" class="hud-panel camera-dock">
+      <button class="hud-btn active" data-cam="overview">1 全景总览</button>
+      <button class="hud-btn" data-cam="yard">2 堆场区</button>
+      <button class="hud-btn" data-cam="substation">3 变电所</button>
+      <button class="hud-btn" data-cam="pumphouse">4 泵房区</button>
+      <button class="hud-btn" data-cam="corridor">5 廊道区</button>
+      <button class="hud-btn" data-cam="gate">6 闸口区</button>
+      <div class="dock-divider"></div>
+      <button id="btn-tour" class="hud-btn">自动漫游</button>
+    </nav>
+
+    <div class="hint-tip">左键旋转 · 右键平移 · 滚轮缩放 · 点击绿色/黄色/红色测点信标查看表9证据包 · H 隐藏界面</div>
+  </div>
+
+  <!-- 复核与不可信弹窗提示条（方案表8） -->
+  <div id="sentinel-toast-layer" class="sentinel-toast-layer"></div>
+
+  <!-- 试验报表模态框（跑批 / 对照 / 指标总表 / 终端自检 / 知识产权边界） -->
+  <div id="sentinel-report-modal" class="sentinel-modal hidden" role="dialog" aria-modal="true">
+    <div class="hud-panel sentinel-modal-card">
+      <div class="modal-header">
+        <div class="modal-tabs">
+          <button type="button" class="hud-btn active" data-report-tab="batch">跑批成绩单(环节二)</button>
+          <button type="button" class="hud-btn" data-report-tab="cross">仿真-实物对照(环节三)</button>
+          <button type="button" class="hud-btn" data-report-tab="kpi">关键指标总表(表33)</button>
+          <button type="button" class="hud-btn" data-report-tab="terminal">终端与HIL自检(环节一)</button>
+          <button type="button" class="hud-btn" data-report-tab="ip">系统边界与留痕(表26)</button>
+        </div>
+        <button type="button" id="btn-report-close" class="insp-close" title="关闭">×</button>
+      </div>
+      <div id="sentinel-report-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 各业务模块 (classic defer，无顶层 THREE 调用，兼容 file:// 与 HTTP) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/aerial.js"></script>
+  <script defer src="js/textures.js"></script>
+  <script defer src="js/merge.js"></script>
+  <script defer src="js/skydome.js"></script>
+  <script defer src="js/environment.js"></script>
+  <script defer src="js/infrastructure.js"></script>
+  <script defer src="js/cranes.js"></script>
+  <script defer src="js/yard.js"></script>
+  <script defer src="js/traffic.js"></script>
+  <script defer src="js/hud.js"></script>
+  <script defer src="js/sentinel/points.js"></script>
+  <script defer src="js/sentinel/facilities.js"></script>
+  <script defer src="js/sentinel/markers.js"></script>
+  <script defer src="js/sentinel/protocol.js"></script>
+  <script defer src="js/sentinel/mock-engine.js"></script>
+  <script defer src="js/sentinel/panel.js"></script>
+  <script defer src="js/sentinel/index.js"></script>
+  <script defer src="js/main.js"></script>
+
+  <!-- 异步加载 Three.js r162 与本地离线扩展模块 (含备用 CDN 容错) -->
+  <script type="module">
+    async function safeImport(url) {
+      try {
+        return await import(url);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadAddons(basePrefix) {
+      const [ecMod, rpMod, bpMod, opMod, gpMod, spMod, waterMod, skyMod, bguMod] = await Promise.all([
+        safeImport(`${basePrefix}postprocessing/EffectComposer.js`),
+        safeImport(`${basePrefix}postprocessing/RenderPass.js`),
+        safeImport(`${basePrefix}postprocessing/UnrealBloomPass.js`),
+        safeImport(`${basePrefix}postprocessing/OutputPass.js`),
+        safeImport(`${basePrefix}postprocessing/GTAOPass.js`),
+        safeImport(`${basePrefix}postprocessing/ShaderPass.js`),
+        safeImport(`${basePrefix}objects/Water.js`),
+        safeImport(`${basePrefix}objects/Sky.js`),
+        safeImport(`${basePrefix}utils/BufferGeometryUtils.js`),
+      ]);
+
+      const ThreePost =
+        ecMod && rpMod && bpMod && opMod
+          ? {
+              EffectComposer: ecMod.EffectComposer,
+              RenderPass: rpMod.RenderPass,
+              UnrealBloomPass: bpMod.UnrealBloomPass,
+              OutputPass: opMod.OutputPass,
+              GTAOPass: gpMod ? gpMod.GTAOPass : null,
+              ShaderPass: spMod ? spMod.ShaderPass : null,
+            }
+          : null;
+
+      const ThreeExtras = {
+        Water: waterMod ? waterMod.Water : null,
+        Sky: skyMod ? skyMod.Sky : null,
+        BufferGeometryUtils: bguMod ? bguMod : null,
+      };
+
+      return { ThreePost, ThreeExtras };
+    }
+
+    async function bootstrap() {
+      const statusEl = document.getElementById('loading-status');
+      let THREE = null;
+      let OrbitControls = null;
+      let addons = { ThreePost: null, ThreeExtras: { Water: null, Sky: null } };
+
+      try {
+        THREE = await import('three');
+        const ctrlMod = await import('three/addons/controls/OrbitControls.js');
+        OrbitControls = ctrlMod.OrbitControls;
+        addons = await loadAddons('three/addons/');
+      } catch (err1) {
+        // 本地 vendor/three 缺失时才回退 CDN（现场断网环境依赖本地副本）
+        if (statusEl) statusEl.textContent = '本地 Three.js 缺失，正在尝试 CDN...';
+        try {
+          THREE = await import('https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js');
+          const ctrlMod = await import('https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/controls/OrbitControls.js');
+          OrbitControls = ctrlMod.OrbitControls;
+          addons = await loadAddons('https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/');
+        } catch (err2) {
+          if (statusEl) {
+            statusEl.textContent = '无法加载 Three.js CDN 资源，请检查网络连通性后刷新页面。';
+          }
+          console.error('Three.js load failed:', err1, err2);
+          return;
+        }
+      }
+
+      // 不修改冻结的 THREE 命名空间对象，独立挂载扩展
+      window.THREE = THREE;
+      window.OrbitControls = OrbitControls;
+      window.ThreePost = addons.ThreePost;
+      window.ThreeExtras = addons.ThreeExtras;
+
+      const start = () => {
+        if (window.PortTwin && typeof window.PortTwin.init === 'function') {
+          window.PortTwin.init();
+        } else {
+          setTimeout(start, 25);
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+      } else {
+        start();
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>

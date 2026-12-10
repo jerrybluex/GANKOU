@@ -1,0 +1,10 @@
+# 依赖
+node_modules/
+
+# 生成物 / 调试产物（可随时重新生成，不进版本库）
+.playwright-mcp/
+.screenshots/
+.trae-html-share-packages/
+
+# 验收截图（约 22 MB，需要时用 git add -f 强制加入）
+docs/verification/*.png

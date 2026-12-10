@@ -1,0 +1,48 @@
+{"type":"hello","role":"kernel","ts":1796881051931,"from":"kernel"}
+{"type":"hello","role":"twin","ts":1796881051932,"from":"twin"}
+{"type":"verdict","point":"YD-01.PM10","conclusion":"suspect","evidence":{"pad":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"ts":1796881052037,"from":"kernel"}
+{"ts":1796881652625,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796881662224,"type":"inject","run_id":"RUN-1796881662224","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796881724584,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796881734140,"type":"inject","run_id":"RUN-1796881734140","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796881752748,"type":"inject","run_id":"RUN-1796881752748","scenario":"TC-07","point":"PH-02.FLOW","params":{"mode":"constant_ma","current_ma":22,"range_ma":20},"from":"twin"}
+{"ts":1796881754324,"type":"workorder","id":"WO-20261210-0002","point":"PH-02.FLOW","level":1,"status":"processing","assignee":"值班负责人","note":"升级处置：触发硬判据 L1.range_exceeded","from":"twin"}
+{"type":"hello","role":"kernel","name":"py-test-kernel","ts":1796881757568,"from":"kernel"}
+{"type":"verdict","point":"SS-01.TEMP","conclusion":"untrusted","takeover":"SS-04.ELEC","evidence":{"trigger_rules":["L1.range_exceeded"],"channels":["SS-01.TEMP"],"window":{"start":1796881752720,"end":1796881757720,"samples":5},"features":[{"name":"Pt100","value":"断线开路","threshold":"-20~80℃"}],"baseline_version":"kernel-real-v1","confidence":0.99,"confidence_source":"外部Python判定内核实测","actions":["联动挂起","接管:SS-04.ELEC"]},"ts":1796881757720,"from":"kernel"}
+{"ts":1796881785370,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796881794775,"type":"inject","run_id":"RUN-1796881794775","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796881813513,"type":"inject","run_id":"RUN-1796881813513","scenario":"TC-07","point":"PH-02.FLOW","params":{"mode":"constant_ma","current_ma":22,"range_ma":20},"from":"twin"}
+{"ts":1796881815094,"type":"workorder","id":"WO-20261210-0002","point":"PH-02.FLOW","level":1,"status":"processing","assignee":"值班负责人","note":"升级处置：触发硬判据 L1.range_exceeded","from":"twin"}
+{"type":"hello","role":"kernel","name":"py-test-kernel","ts":1796881818267,"from":"kernel"}
+{"type":"verdict","point":"SS-01.TEMP","conclusion":"untrusted","takeover":"SS-04.ELEC","evidence":{"trigger_rules":["L1.range_exceeded"],"channels":["SS-01.TEMP"],"window":{"start":1796881813424,"end":1796881818424,"samples":5},"features":[{"name":"Pt100","value":"断线开路","threshold":"-20~80℃"}],"baseline_version":"kernel-real-v1","confidence":0.99,"confidence_source":"外部Python判定内核实测","actions":["联动挂起","接管:SS-04.ELEC"]},"ts":1796881818424,"from":"kernel"}
+{"type":"hello","role":"kernel","ts":1796882044562,"from":"kernel"}
+{"type":"hello","role":"twin","ts":1796882044562,"from":"twin"}
+{"type":"verdict","point":"YD-01.PM10","conclusion":"suspect","evidence":{"pad":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"ts":1796882044667,"from":"kernel"}
+{"ts":1796882109954,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796882326904,"type":"clear","run_id":"CLR-1796882326904","point":"YD-01.PM10","from":"twin"}
+{"ts":1796882328127,"type":"clear","run_id":"CLR-1796882328127","point":"YD-01.PM10","from":"twin"}
+{"ts":1796882329535,"type":"inject","run_id":"RUN-1796882329535","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796882345392,"type":"inject","run_id":"RUN-1796882345392","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796882364624,"type":"clear","run_id":"CLR-1796882364624","point":"*","from":"twin"}
+{"ts":1796882393183,"type":"inject","run_id":"RUN-1796882393183","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796882395058,"type":"inject","run_id":"RUN-1796882395058","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796882423401,"type":"clear","run_id":"CLR-1796882423401","point":"YD-01.PM10","from":"twin"}
+{"ts":1796882571479,"type":"inject","run_id":"RUN-1796882571479","scenario":"TC-01","point":"YD-03.NOISE","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796882586864,"type":"inject","run_id":"RUN-1796882586864","scenario":"TC-01","point":"YD-03.NOISE","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796882588466,"type":"clear","run_id":"CLR-1796882588466","point":"*","from":"twin"}
+{"ts":1796882599263,"type":"inject","run_id":"RUN-1796882599263","scenario":"TC-01","point":"YD-04.WIND","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796883137115,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796883262467,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796883268532,"type":"inject","run_id":"RUN-1796883268532","scenario":"TC-15","point":"CR-04.LIGHT","params":{"mode":"di_chatter","freq_hz":5},"from":"twin"}
+{"ts":1796883269112,"type":"clear","run_id":"CLR-1796883269112","point":"CR-04.LIGHT","from":"twin"}
+{"ts":1796883269832,"type":"inject","run_id":"RUN-1796883269832","scenario":"TC-16","point":"GT-03.LPR","params":{"mode":"counter_repeat","repeat_frames":6},"from":"twin"}
+{"ts":1796883271679,"type":"clear","run_id":"CLR-1796883271679","point":"GT-03.LPR","from":"twin"}
+{"ts":1796883272774,"type":"inject","run_id":"RUN-1796883272774","scenario":"TC-17","point":"PH-01.PRESS","params":{"mode":"slew_spike","step_pct_fs":52},"from":"twin"}
+{"ts":1796883273227,"type":"clear","run_id":"CLR-1796883273227","point":"PH-01.PRESS","from":"twin"}
+{"ts":1796883273833,"type":"clear","run_id":"CLR-1796883273833","point":"*","from":"twin"}
+{"ts":1796883274402,"type":"inject","run_id":"RUN-1796883274402","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796883285773,"type":"workorder","id":"WO-20261210-0010","point":"YD-01.PM10","level":2,"status":"dispatched","assignee":"待认领","note":"软判据越限 L2.baseline_deviation, L3.redundancy_correlation_drop","from":"twin"}
+{"ts":1796883286515,"type":"workorder","id":"WO-20261210-0010","point":"YD-01.PM10","level":2,"status":"processing","assignee":"待认领","note":"软判据越限 L2.baseline_deviation, L3.redundancy_correlation_drop","from":"twin"}
+{"ts":1796883287492,"type":"workorder","id":"WO-20261210-0010","point":"YD-01.PM10","level":2,"status":"backfilled","assignee":"待认领","note":"现场复核完成并校准基线","from":"twin"}
+{"ts":1796883509344,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796883955819,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
