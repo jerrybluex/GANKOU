@@ -62,7 +62,7 @@
     buildHighPilePier(group, CONFIG, Textures, pierMat, pierSideMat, pileMat, railMat);
     buildTrestlesAndEmbankment(group, CONFIG, Textures, trestleMat, pierSideMat, pileMat, roadTex);
     buildMainYardApron(group, CONFIG, yardMat, pierMat, roadTex);
-    const bulkUpdater = buildEastBulkTerminal(group, CONFIG, pierSideMat, pileMat, registry);
+    const bulkUpdater = buildEastBulkTerminal(group, CONFIG, pierSideMat, pileMat, registry, concretePBR);
     buildPortBuildingsAndLights(group, CONFIG, Textures, registry);
 
     // 岸桥大车台车组脚下与引桥根部的接触暗部（消除"浮在地面上"的塑料感）
@@ -571,18 +571,34 @@
     }
   }
 
-  function buildEastBulkTerminal(parent, CONFIG, sideMat, pileMat, registry) {
+  function buildEastBulkTerminal(parent, CONFIG, sideMat, pileMat, registry, concretePBR) {
     const THREE = window.THREE;
     const deckY = CONFIG.DECK_Y;
 
-    const eastJetty = new THREE.Mesh(new THREE.BoxGeometry(104, 1.3, 24), sideMat);
+    // 东侧平台与引桥是大面积水平混凝土面，原先用无贴图的 sideMat，
+    // 在俯视机位下读作一块发白的纯色板。改用与其他混凝土面同一套 PBR，按各自尺寸设定 repeat。
+    const M = concretePBR.metersPerTile;
+    const eastJettyMat = makeSurfaceMaterial(THREE, concretePBR, {
+      repeat: [104 / M, 24 / M],
+      color: 0xb2b4b0,
+      roughness: 0.93,
+      normalScale: 0.85,
+    });
+    const eastBridgeMat = makeSurfaceMaterial(THREE, concretePBR, {
+      repeat: [14 / M, 66 / M],
+      color: 0xb0b2ae,
+      roughness: 0.93,
+      normalScale: 0.85,
+    });
+
+    const eastJetty = new THREE.Mesh(new THREE.BoxGeometry(104, 1.3, 24), eastJettyMat);
     eastJetty.position.set(276, deckY - 0.65, -48);
     eastJetty.rotation.y = 0.22;
     eastJetty.castShadow = true;
     eastJetty.receiveShadow = true;
     parent.add(eastJetty);
 
-    const eastBridge = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 66), sideMat);
+    const eastBridge = new THREE.Mesh(new THREE.BoxGeometry(14, 1.1, 66), eastBridgeMat);
     eastBridge.position.set(238, deckY - 0.55, -8);
     eastBridge.rotation.y = -0.35;
     eastBridge.receiveShadow = true;
