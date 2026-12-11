@@ -2401,16 +2401,17 @@
 
           if (t >= 1) {
             berth.status = 'SAILING_OUT';
-            berth.speed = 8.0;
+            berth.speed = 0; // 解缆横移结束时速度为 0，离泊从静止起步
             g.rotation.set(0, 0, 0);
           }
         } else if (berth.status === 'SAILING_OUT') {
           mooringGroup.visible = false;
           if (shipObj.wake) {
             shipObj.wake.visible = true;
-            setWakeIntensity(shipObj.wake, 0.92 + Math.sin(elapsed * 3.5 + berthIdx) * 0.06);
+            setWakeIntensity(shipObj.wake, Math.min(1.0, berth.speed / 6.0) * (0.92 + Math.sin(elapsed * 3.5 + berthIdx) * 0.06));
           }
-          berth.speed = Math.min(18.5, berth.speed + 3.5 * effDt);
+          // 港内离泊：巡航 6.0 m/s（约 11.7 节），自力加速度 0.10 m/s²
+          berth.speed = Math.min(6.0, berth.speed + 0.10 * effDt);
           g.position.x += berth.speed * effDt;
           g.position.y = CONFIG.WATER_Y + berth.draftOffset + bobY;
           g.position.z = -110.0;
@@ -2454,7 +2455,7 @@
           }
           if (berth.queueTimer <= 0 && laneClear) {
             berth.status = 'APPROACHING';
-            berth.speed = 18.0;
+            berth.speed = 6.0; // 进港道入口即按港内巡航速度入场
             g.visible = true;
             g.position.set(-510, CONFIG.WATER_Y + berth.draftOffset, -92.0);
             g.rotation.set(0, 0, 0);
@@ -2467,7 +2468,7 @@
           mooringGroup.visible = false;
           if (shipObj.wake) {
             shipObj.wake.visible = true;
-            setWakeIntensity(shipObj.wake, Math.min(1.0, berth.speed / 15.0));
+            setWakeIntensity(shipObj.wake, Math.min(1.0, berth.speed / 6.0));
           }
           const targetX = berth.dockX - 24.0;
           const distRem = Math.max(0, targetX - g.position.x);
@@ -2481,18 +2482,20 @@
               if (dx > 0 && dx < aheadGap) aheadGap = dx;
             } else if (ob.status === 'UNBERTHING') {
               const dx = ob.ship.group.position.x - g.position.x;
-              if (dx > -40 && dx < 120 && dx < aheadGap) aheadGap = Math.max(0, dx);
+              // 探测窗放宽到 280 m：从 6.0 m/s 以 0.15 m/s² 减速到 0 需 120 m，
+              // 再加 160 m 安全距离，低于 280 m 才看得见就来不及停船
+              if (dx > -40 && dx < 280 && dx < aheadGap) aheadGap = Math.max(0, dx);
             }
           }
 
-          let desiredSpeed = Math.min(18.5, Math.max(3.2, Math.sqrt(2 * 1.1 * distRem)));
-          if (aheadGap < 115) {
-            desiredSpeed = Math.min(desiredSpeed, Math.max(0, (aheadGap - 92) * 0.45));
-          }
+          // 两条约束都按 0.15 m/s² 的制动曲线取速度：v = √(2·a·d)，
+          // 保证船在到达目标点 / 进入 160 m 安全距离前一定能减到 0
+          let desiredSpeed = Math.min(6.0, Math.max(0.3, Math.sqrt(2 * 0.15 * distRem)));
+          desiredSpeed = Math.min(desiredSpeed, Math.sqrt(2 * 0.15 * Math.max(0, aheadGap - 160)));
           if (berth.speed > desiredSpeed) {
-            berth.speed = Math.max(desiredSpeed, berth.speed - 4.0 * effDt);
+            berth.speed = Math.max(desiredSpeed, berth.speed - 0.15 * effDt);
           } else {
-            berth.speed = Math.min(desiredSpeed, berth.speed + 2.8 * effDt);
+            berth.speed = Math.min(desiredSpeed, berth.speed + 0.10 * effDt);
           }
 
           g.position.x += berth.speed * effDt;
@@ -2649,16 +2652,17 @@
           g.rotation.set(0, dockYaw * (1 - ease), rollZ * 0.4);
           if (t >= 1) {
             bulk.status = 'SAILING_OUT';
-            bulk.speed = 8.0;
+            bulk.speed = 0; // 解缆横移结束时速度为 0，离泊从静止起步
             g.rotation.set(0, 0, 0);
           }
         } else if (bulk.status === 'SAILING_OUT') {
           mooringGroup.visible = false;
           if (shipObj.wake) {
             shipObj.wake.visible = true;
-            setWakeIntensity(shipObj.wake, 0.92);
+            setWakeIntensity(shipObj.wake, Math.min(1.0, bulk.speed / 6.0) * 0.92);
           }
-          bulk.speed = Math.min(18.5, bulk.speed + 3.5 * effDt);
+          // 港内离泊：巡航 6.0 m/s，自力加速度 0.10 m/s²
+          bulk.speed = Math.min(6.0, bulk.speed + 0.10 * effDt);
           g.position.x += bulk.speed * effDt;
           g.position.y = CONFIG.WATER_Y + bobY;
           g.position.z = -110.0;
@@ -2688,7 +2692,7 @@
           }
           if (bulk.queueTimer <= 0 && laneClear) {
             bulk.status = 'APPROACHING';
-            bulk.speed = 18.0;
+            bulk.speed = 6.0; // 进港道入口即按港内巡航速度入场
             g.visible = true;
             g.position.set(-510, CONFIG.WATER_Y, -92.0);
             g.rotation.set(0, 0, 0);
@@ -2700,7 +2704,7 @@
           mooringGroup.visible = false;
           if (shipObj.wake) {
             shipObj.wake.visible = true;
-            setWakeIntensity(shipObj.wake, Math.min(1.0, bulk.speed / 15.0));
+            setWakeIntensity(shipObj.wake, Math.min(1.0, bulk.speed / 6.0));
           }
           const targetX = dockX - 28.0;
           const distRem = Math.max(0, targetX - g.position.x);
@@ -2714,13 +2718,12 @@
               }
             }
           }
-          let desiredSpeed = Math.min(18.5, Math.max(3.2, Math.sqrt(2 * 1.1 * distRem)));
-          if (aheadGap < 115) {
-            desiredSpeed = Math.min(desiredSpeed, Math.max(0, (aheadGap - 92) * 0.45));
-          }
+          // 与集装箱泊位同一条制动曲线：v = √(2·a·d)，a = 0.15 m/s²，安全距离 160 m
+          let desiredSpeed = Math.min(6.0, Math.max(0.3, Math.sqrt(2 * 0.15 * distRem)));
+          desiredSpeed = Math.min(desiredSpeed, Math.sqrt(2 * 0.15 * Math.max(0, aheadGap - 160)));
           bulk.speed = bulk.speed > desiredSpeed
-            ? Math.max(desiredSpeed, bulk.speed - 4.0 * effDt)
-            : Math.min(desiredSpeed, bulk.speed + 2.8 * effDt);
+            ? Math.max(desiredSpeed, bulk.speed - 0.15 * effDt)
+            : Math.min(desiredSpeed, bulk.speed + 0.10 * effDt);
           g.position.x += bulk.speed * effDt;
           g.position.y = CONFIG.WATER_Y + bobY;
           g.position.z = -92.0;
