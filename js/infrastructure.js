@@ -389,13 +389,14 @@
 
       const slopedTurf = new THREE.Mesh(new THREE.BoxGeometry(w, 1.6, 36), grassMat);
       slopedTurf.position.set(cx, 2.2, -5.0);
-      slopedTurf.rotation.x = 0.085;
+      // 绕 X 轴负向倾斜：陆侧(+z)抬高、江侧(-z)降低，岸坡朝江面下降
+      slopedTurf.rotation.x = -0.085;
       slopedTurf.receiveShadow = true;
       parent.add(slopedTurf);
 
       const riprap = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, 18), riprapMat);
-      riprap.position.set(cx, 0.35, -24.5);
-      riprap.rotation.x = 0.17;
+      riprap.position.set(cx, -0.64, -24.5);
+      riprap.rotation.x = -0.17;
       riprap.receiveShadow = true;
       parent.add(riprap);
 
