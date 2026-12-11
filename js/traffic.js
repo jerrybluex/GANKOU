@@ -1657,10 +1657,11 @@
       }
 
       tr.yielding = yielding;
+      // 轮胎-沥青路面峰值附着系数约 0.8，干燥平路极限减速度 ≈ 7.8 m/s²
       if (targetSpeed === 0) {
-        tr.speed = Math.max(0, tr.speed - 22.0 * stepDt);
+        tr.speed = Math.max(0, tr.speed - 7.5 * stepDt);
       } else if (tr.speed > targetSpeed) {
-        tr.speed = Math.max(targetSpeed, tr.speed - 16.0 * stepDt);
+        tr.speed = Math.max(targetSpeed, tr.speed - 3.5 * stepDt);
       } else {
         tr.speed = Math.min(targetSpeed, tr.speed + 6.5 * stepDt);
       }
