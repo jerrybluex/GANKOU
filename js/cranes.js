@@ -1532,8 +1532,10 @@
         return;
       }
 
+      // 大车 2.3 m/s 与 Liebherr / Konecranes RTG 空载 130 m/min 吻合；
+      // 小车按实机 70 m/min 修正（4.2 m/s 超出 3.6 倍）
       const gantryCfg = { maxSpeed: 2.3, accel: 1.5, decel: 1.8 };
-      const trolleyCfg = { maxSpeed: 4.2, accel: 2.4, decel: 2.8 };
+      const trolleyCfg = { maxSpeed: 1.3, accel: 0.6, decel: 0.8 };
 
       if (state.phase === 'PICK_JOB') {
         state.timer -= effDt;
@@ -1922,8 +1924,9 @@
         return;
       }
 
-      const gantryCfg = { maxSpeed: 3.4, accel: 2.2, decel: 2.6 };
-      const trolleyCfg = { maxSpeed: 6.2, accel: 3.4, decel: 3.8 };
+      // 交接场桥与 RTG 同属轮胎式场桥，按实机量级修正（大车 130 m/min、小车 70 m/min）
+      const gantryCfg = { maxSpeed: 2.2, accel: 2.2, decel: 2.6 };
+      const trolleyCfg = { maxSpeed: 1.4, accel: 3.4, decel: 3.8 };
 
       if (state.phase === 'IDLE_WAIT_TRUCK') {
         state.drop = SAFE_DROP;
