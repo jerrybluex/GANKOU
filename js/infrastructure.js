@@ -730,7 +730,7 @@
       if (effDt <= 0) return;
       const shipReady = !eastBulkBerth || eastBulkBerth.isReadyForCranes();
       const SAFE_DROP = 9.0;
-      const HOLD_DROP = 27.2;
+      const HOLD_DROP = 30.8;
       const HOPPER_DROP = 21.8;
       const SLEW_ANGLE = 2.05;
 
