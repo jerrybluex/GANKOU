@@ -728,31 +728,55 @@
 
     function updateBulkCranes(effDt, eastBulkBerth) {
       if (effDt <= 0) return;
-      const cycleSec = 18.0;
       const shipReady = !eastBulkBerth || eastBulkBerth.isReadyForCranes();
       const SAFE_DROP = 9.0;
       const HOLD_DROP = 27.2;
       const HOPPER_DROP = 21.8;
+      const SLEW_ANGLE = 2.05;
+
+      // 各段时长由「行程 ÷ 实机速度」算得，不写死相位比例：
+      // 门座抓斗起重机起升 40–80 m/min（取上限 1.33 m/s）、回转 0.8–1.5 rpm（取上限 0.157 rad/s）。
+      // 这样 HOLD_DROP / HOPPER_DROP 改动后各段时长自动跟随，不会出现速度失配。
+      const HOIST_SPEED = 1.33; // m/s
+      const SLEW_SPEED = 0.157; // rad/s ≈ 1.5 rpm
+      const DIG_SEC = 1.44; // 抓斗闭合切入货堆
+      const DUMP_SEC = 1.44; // 开斗卸料
+      const segDown = (HOLD_DROP - SAFE_DROP) / HOIST_SPEED;
+      const segSlew = SLEW_ANGLE / SLEW_SPEED;
+      const segHopper = (HOPPER_DROP - SAFE_DROP) / HOIST_SPEED;
+      const cycleSec = segDown * 2 + segHopper * 2 + segSlew * 2 + DIG_SEC + DUMP_SEC;
+
+      // 归一化相位边界
+      const b1 = segDown / cycleSec;
+      const b2 = (segDown + DIG_SEC) / cycleSec;
+      const b3 = (segDown * 2 + DIG_SEC) / cycleSec;
+      const b4 = (segDown * 2 + DIG_SEC + segSlew) / cycleSec;
+      const b5 = (segDown * 2 + DIG_SEC + segSlew + segHopper) / cycleSec;
+      const b6 = (segDown * 2 + DIG_SEC + segSlew + segHopper + DUMP_SEC) / cycleSec;
+      const b7 = (segDown * 2 + DIG_SEC + segSlew + segHopper * 2 + DUMP_SEC) / cycleSec;
+      const dumpAt = (b5 + b6) / 2; // 开斗卸料段中点
 
       for (let i = 0; i < bulkCranes.length; i++) {
         const bc = bulkCranes[i];
         if (!shipReady) {
           // 散货船离泊/进港期间：先平滑抬起抓斗至安全高空，再回转停靠至陆侧角度 2.05
           if (bc.drop > SAFE_DROP + 0.05) {
-            bc.drop = Math.max(SAFE_DROP, bc.drop - 8.5 * effDt);
+            bc.drop = Math.max(SAFE_DROP, bc.drop - HOIST_SPEED * effDt);
           } else {
             bc.drop = SAFE_DROP;
-            bc.angle = Math.min(2.05, bc.angle + 1.4 * effDt);
+            bc.angle = Math.min(SLEW_ANGLE, bc.angle + SLEW_SPEED * effDt);
           }
           bc.openFactor = Math.max(0, bc.openFactor - 2.0 * effDt);
-          bc.phase = 0.78;
+          // 停靠态（回转角 2.05、抓斗在安全高度）正好等于"回转返回"段的起点，
+          // 从这里恢复循环不会让抓斗瞬移（原写死 0.78 落在旧边界的卸料后提升段，恢复时会跳 12.8 m）
+          bc.phase = b7;
         } else {
           const prevP = bc.phase;
           bc.phase = (bc.phase + effDt / cycleSec) % 1.0;
           const p = bc.phase;
 
-          // 跨越 0.72 完成一次开斗卸料进受料斗
-          if (prevP < 0.72 && p >= 0.72 && eastBulkBerth && typeof eastBulkBerth.onGrabUnloaded === 'function') {
+          // 跨越 dumpAt 完成一次开斗卸料进受料斗
+          if (prevP < dumpAt && p >= dumpAt && eastBulkBerth && typeof eastBulkBerth.onGrabUnloaded === 'function') {
             eastBulkBerth.onGrabUnloaded();
           }
 
@@ -760,30 +784,30 @@
           let drop = SAFE_DROP;
           let openFactor = 0.0;
 
-          if (p < 0.16) {
-            drop = SAFE_DROP + (HOLD_DROP - SAFE_DROP) * smoothstep01(p / 0.16);
-            openFactor = 1.0 - smoothstep01(p / 0.16) * 0.4;
-          } else if (p < 0.24) {
+          if (p < b1) {
+            drop = SAFE_DROP + (HOLD_DROP - SAFE_DROP) * smoothstep01(p / b1);
+            openFactor = 1.0 - smoothstep01(p / b1) * 0.4;
+          } else if (p < b2) {
             drop = HOLD_DROP;
-            openFactor = 0.6 * (1.0 - smoothstep01((p - 0.16) / 0.08));
-          } else if (p < 0.38) {
-            drop = HOLD_DROP - (HOLD_DROP - SAFE_DROP) * smoothstep01((p - 0.24) / 0.14);
-          } else if (p < 0.56) {
-            angle = 2.05 * smoothstep01((p - 0.38) / 0.18);
+            openFactor = 0.6 * (1.0 - smoothstep01((p - b1) / (b2 - b1)));
+          } else if (p < b3) {
+            drop = HOLD_DROP - (HOLD_DROP - SAFE_DROP) * smoothstep01((p - b2) / (b3 - b2));
+          } else if (p < b4) {
+            angle = SLEW_ANGLE * smoothstep01((p - b3) / (b4 - b3));
             drop = SAFE_DROP;
-          } else if (p < 0.68) {
-            angle = 2.05;
-            drop = SAFE_DROP + (HOPPER_DROP - SAFE_DROP) * smoothstep01((p - 0.56) / 0.12);
-          } else if (p < 0.76) {
-            angle = 2.05;
+          } else if (p < b5) {
+            angle = SLEW_ANGLE;
+            drop = SAFE_DROP + (HOPPER_DROP - SAFE_DROP) * smoothstep01((p - b4) / (b5 - b4));
+          } else if (p < b6) {
+            angle = SLEW_ANGLE;
             drop = HOPPER_DROP;
-            openFactor = smoothstep01((p - 0.68) / 0.08);
-          } else if (p < 0.86) {
-            angle = 2.05;
-            drop = HOPPER_DROP - (HOPPER_DROP - SAFE_DROP) * smoothstep01((p - 0.76) / 0.10);
+            openFactor = smoothstep01((p - b5) / (b6 - b5));
+          } else if (p < b7) {
+            angle = SLEW_ANGLE;
+            drop = HOPPER_DROP - (HOPPER_DROP - SAFE_DROP) * smoothstep01((p - b6) / (b7 - b6));
             openFactor = 1.0;
           } else {
-            angle = 2.05 * (1.0 - smoothstep01((p - 0.86) / 0.14));
+            angle = SLEW_ANGLE * (1.0 - smoothstep01((p - b7) / (1.0 - b7)));
             drop = SAFE_DROP;
             openFactor = 1.0;
           }
