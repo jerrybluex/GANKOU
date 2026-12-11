@@ -642,9 +642,10 @@
       ring.position.y = 9.8;
       jg.add(ring);
 
-      // 码头陆侧受料斗（局部 z = +8.5，靠近散货船对侧的码头发运皮带）
+      // 码头陆侧受料斗：抓斗在回转角 2.05 rad 时落点为门机局部 (-19.17, ·, 9.96)，
+      // 受料斗必须放在同一回转半径上，否则抓斗在空气中开斗
       const hopper = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.1, 3.6, 8), hopperMat);
-      hopper.position.set(0, 2.2, 9.2);
+      hopper.position.set(-19.2, 2.2, 10.0);
       hopper.castShadow = true;
       jg.add(hopper);
 
