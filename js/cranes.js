@@ -968,10 +968,11 @@
         return;
       }
 
-      // 平滑梯形加减速运动参数（13-15s/箱真实港口节拍）
-      const maxHoist = state.carrying ? 5.0 : 6.4;
-      const gantryCfg = { maxSpeed: 3.8, accel: 2.2, decel: 2.6 };
-      const trolleyCfg = { maxSpeed: 7.6, accel: 3.8, decel: 4.4 };
+      // 平滑梯形加减速运动参数，取岸桥厂商实机量级：
+      // 起升带载 75–90 m/min、空吊具 150–180 m/min、小车 180–300 m/min、大车 45–55 m/min
+      const maxHoist = state.carrying ? 1.5 : 3.0;
+      const gantryCfg = { maxSpeed: 0.9, accel: 0.4, decel: 0.5 };
+      const trolleyCfg = { maxSpeed: 4.5, accel: 0.9, decel: 1.0 };
 
       if (state.phase === 'PICK_SHIP_SLOT') {
         state.phaseLabel = '规划船舱贝位';
