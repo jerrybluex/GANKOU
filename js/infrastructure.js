@@ -251,7 +251,8 @@
       bed.position.set(0, deckY + 0.04, rz);
       parent.add(bed);
 
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(LENGTH - 4, 0.24, 0.34), railMat);
+      // 轨头宽 0.34 → 0.15 m（审计 L7：按起重机轨道常见轨头宽的量级修正，未取得可引用来源）
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(LENGTH - 4, 0.24, 0.15), railMat);
       rail.position.set(0, deckY + 0.16, rz);
       rail.receiveShadow = true;
       parent.add(rail);
