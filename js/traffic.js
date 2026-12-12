@@ -156,11 +156,19 @@
       // 泊位动态系泊缆绳（仅靠妥时显示）
       const mooringGroup = new THREE.Group();
       mooringGroup.userData.dynamic = true;
+      // 岸端 x 吸附到最近系船柱：柱位与 infrastructure.js 的 34 根实例一致
+      // （MIN_X+10 起、间距 (LENGTH-20)/33，z = MIN_Z+0.95 = -61.05）
+      const bollardX = (x) => {
+        const { MIN_X, LENGTH } = CONFIG.PIER;
+        const pitch = (LENGTH - 20) / 33;
+        const i = Math.max(0, Math.min(33, Math.round((x - MIN_X - 10) / pitch)));
+        return MIN_X + 10 + i * pitch;
+      };
       const anchors = [
-        [spec.x + spec.length * 0.36, 5.0, spec.z + spec.beam * 0.38, spec.x + spec.length * 0.44, CONFIG.DECK_Y + 0.7, -61.05],
-        [spec.x + spec.length * 0.24, 4.6, spec.z + spec.beam * 0.45, spec.x + spec.length * 0.18, CONFIG.DECK_Y + 0.7, -61.05],
-        [spec.x - spec.length * 0.36, 4.8, spec.z + spec.beam * 0.42, spec.x - spec.length * 0.44, CONFIG.DECK_Y + 0.7, -61.05],
-        [spec.x - spec.length * 0.22, 4.6, spec.z + spec.beam * 0.45, spec.x - spec.length * 0.14, CONFIG.DECK_Y + 0.7, -61.05],
+        [spec.x + spec.length * 0.36, 5.0, spec.z + spec.beam * 0.38, bollardX(spec.x + spec.length * 0.44), CONFIG.DECK_Y + 0.7, -61.05],
+        [spec.x + spec.length * 0.24, 4.6, spec.z + spec.beam * 0.45, bollardX(spec.x + spec.length * 0.18), CONFIG.DECK_Y + 0.7, -61.05],
+        [spec.x - spec.length * 0.36, 4.8, spec.z + spec.beam * 0.42, bollardX(spec.x - spec.length * 0.44), CONFIG.DECK_Y + 0.7, -61.05],
+        [spec.x - spec.length * 0.22, 4.6, spec.z + spec.beam * 0.45, bollardX(spec.x - spec.length * 0.14), CONFIG.DECK_Y + 0.7, -61.05],
       ];
       anchors.forEach(([x1, y1, z1, x2, y2, z2]) => {
         const p1 = new THREE.Vector3(x1, y1, z1);
