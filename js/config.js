@@ -154,7 +154,7 @@
       { name: '江海直达 16', hullColor: 0x224c78, bootColor: 0x7a231c },
     ],
 
-    // 高密度 31 块堆场箱区定义（对标航拍满场密度，hasRtg 标记配备轮胎吊轨道的主箱区）
+    // 高密度 27 块堆场箱区定义（对标航拍满场密度，hasRtg 标记配备轮胎吊轨道的主箱区）
     YARD_BLOCKS: [
       // 北箱带 (Z=58, 5排)
       { id: 'A1W', zone: 'A区西堆场', x: -204, z: 58, cols: 4, rows: 5, maxTier: 4, has40ft: true, hasRtg: false },
