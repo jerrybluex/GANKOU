@@ -482,7 +482,9 @@
       let sDist = ((slotInRoute / countInRoute) * route.totalLength + routeIdx * 28) % route.totalLength;
       sDist = findClearSpawnDist(route, sDist, trucks);
 
-      const maxSpeed = 10.8 + (i % 3) * 1.1;
+      // 港区堆场道路限速 15–25 km/h：5.6–7.2 m/s（20–26 km/h）。
+      // 原 10.8–13.0 m/s 在 7.5 m 转弯半径处侧向加速度达 16 m/s²，远超轮胎附着极限。
+      const maxSpeed = 5.6 + (i % 3) * 0.8;
       const truckState = {
         id: `T${String(i + 1).padStart(2, '0')}`,
         index: i,
