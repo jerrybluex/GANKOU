@@ -83,7 +83,9 @@
   }
   aerialOd = max( aerialOd, 0.0 );
   #ifdef FOG_EXP2
-    float fogFactor = 1.0 - exp( - fogDensity * fogDensity * aerialOd * aerialOd );
+    // 朗伯-比尔消光：透过率 I/I0 = exp(-τ)，τ = 消光系数 × 沿视线积分的光学厚度。
+    // 原先再套一层平方（1 - exp(-τ²)）会把 τ<1 处的雾量系统性压低约一半。
+    float fogFactor = 1.0 - exp( - fogDensity * aerialOd );
   #else
     float fogFactor = smoothstep( fogNear, fogFar, aerialOd );
   #endif

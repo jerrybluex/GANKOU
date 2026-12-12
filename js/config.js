@@ -275,7 +275,9 @@
         },
         fog: {
           color: 0xb9d3e8,
-          density: 0.0010,
+          // 配合 aerial.js 的 Beer–Lambert 公式：按 od 80–800 m 最小二乘拟合原平方律曲线，
+          // 使 od≈500 m 处雾量不变（0.22），近处略增、远处略减；5% 对比度能见度 6.0 km
+          density: 0.0005,
         },
         // 大气透视（js/aerial.js）：高度衰减、太阳前向散射强度、不透明度上限
         aerialFalloff: 1 / 400,
@@ -333,7 +335,8 @@
         },
         fog: {
           color: 0xd9b392,
-          density: 0.0008,
+          // 同上拟合：od≈500 m 处雾量不变（0.15）；5% 对比度能见度 9.1 km
+          density: 0.00033,
         },
         aerialFalloff: 1 / 350,
         aerialInscatter: 0.45,
@@ -389,7 +392,8 @@
         },
         fog: {
           color: 0xccd8e0,
-          density: 0.0022,
+          // 同上拟合：od≈500 m 处雾量由 0.70 降到 0.59；5% 对比度能见度 1.7 km
+          density: 0.0018,
         },
         aerialFalloff: 1 / 220,
         aerialInscatter: 0.35,
@@ -445,7 +449,8 @@
         },
         fog: {
           color: 0x1a2e4c,
-          density: 0.0007,
+          // 同上拟合：od≈500 m 处雾量不变（0.12）；5% 对比度能见度 12 km
+          density: 0.00025,
         },
         aerialFalloff: 1 / 350,
         aerialInscatter: 0.3,
