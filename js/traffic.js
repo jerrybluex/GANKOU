@@ -1665,7 +1665,8 @@
       } else if (tr.speed > targetSpeed) {
         tr.speed = Math.max(targetSpeed, tr.speed - 3.5 * stepDt);
       } else {
-        tr.speed = Math.min(targetSpeed, tr.speed + 6.5 * stepDt);
+        // 满载半挂牵引车（约 40 t）峰值加速度受驱动轮附着限制约 0.3–0.4 g，取 2.2 m/s²
+        tr.speed = Math.min(targetSpeed, tr.speed + 2.2 * stepDt);
       }
     }
 
