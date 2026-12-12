@@ -2006,7 +2006,10 @@
     cargoGroup.userData.dynamic = true;
     g.add(cargoGroup);
 
-    const boxGeo = new THREE.BoxGeometry(11.6, 2.55, 2.42);
+    // ISO 668 40 ft 外部尺寸 12.192 × 2.591 × 2.438 m（原 11.6 × 2.55 × 2.42）。
+    // 舱位间距 12.4 m 留 0.21 m 间隙、列距 2.68 m 留 0.24 m 间隙，均不冲突；
+    // 层间距 2.58 m 小于箱高 2.59 m，同步改为 2.59 m 避免上下层互相嵌入。
+    const boxGeo = new THREE.BoxGeometry(12.19, 2.59, 2.44);
     const bayXs = baysCount === 4 ? [-18.6, -6.2, 6.2, 18.6] : [-6.2, 6.2];
     const rowZs = [-4.02, -1.34, 1.34, 4.02];
     const slots = [];
@@ -2050,7 +2053,7 @@
             if (!slot) continue;
             const liveryIdx = (seedOffset + bay * 5 + r * 3 + tier) % mats.containerMaterials.length;
             const box = new THREE.Mesh(boxGeo, mats.containerMaterials[liveryIdx]);
-            box.position.set(slot.localX, 5.85 + tier * 2.58, slot.localZ);
+            box.position.set(slot.localX, 5.85 + tier * 2.59, slot.localZ);
             box.castShadow = true;
             box.receiveShadow = true;
             cargoGroup.add(box);
@@ -2218,12 +2221,12 @@
 
       getSlotTopCenterY(slot) {
         const tierIdx = Math.max(0, slot.stack.length - 1);
-        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + tierIdx * 2.58;
+        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + tierIdx * 2.59;
       },
 
       getNextSlotCenterY(slot) {
         const tierIdx = slot.stack.length;
-        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + tierIdx * 2.58;
+        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + tierIdx * 2.59;
       },
 
       getMaxStackTopY() {
@@ -2232,7 +2235,7 @@
           if (shipObj.slots[i].stack.length > maxT) maxT = shipObj.slots[i].stack.length;
         }
         if (maxT === 0) return CONFIG.WATER_Y + 4.8;
-        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + (maxT - 1) * 2.58 + 1.275;
+        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + (maxT - 1) * 2.59 + 1.295;
       },
 
       releaseSlot(slot, craneId) {
@@ -2290,13 +2293,13 @@
         const THREE = window.THREE;
         const mesh = new THREE.Mesh(shipObj.boxGeo, containerMaterials[liv]);
         const tier = slot.stack.length;
-        mesh.position.set(slot.localX, 5.85 + tier * 2.58, slot.localZ);
+        mesh.position.set(slot.localX, 5.85 + tier * 2.59, slot.localZ);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         shipObj.cargoGroup.add(mesh);
         slot.stack.push({ mesh, liveryIdx: liv });
         berth.refreshMetrics();
-        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + tier * 2.58;
+        return CONFIG.WATER_Y + berth.draftOffset + 5.85 + tier * 2.59;
       },
 
       onMoveCompleted() {
