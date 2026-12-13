@@ -736,10 +736,11 @@
       const SLEW_ANGLE = 2.05;
 
       // 各段时长由「行程 ÷ 实机速度」算得，不写死相位比例：
-      // 门座抓斗起重机起升 40–80 m/min（取上限 1.33 m/s）、回转 0.8–1.5 rpm（取上限 0.157 rad/s）。
+      // 门座抓斗起重机起升 40–80 m/min（上限 1.33 m/s）、回转 0.8–1.5 rpm（上限 0.157 rad/s）。
+      // 段内用 smoothstep01 缓动，其峰值速率是平均的 1.5 倍，所以平均速度取上限的 2/3，峰值才不超上限。
       // 这样 HOLD_DROP / HOPPER_DROP 改动后各段时长自动跟随，不会出现速度失配。
-      const HOIST_SPEED = 1.33; // m/s
-      const SLEW_SPEED = 0.157; // rad/s ≈ 1.5 rpm
+      const HOIST_SPEED = 0.887; // m/s，峰值 1.33 m/s（80 m/min）
+      const SLEW_SPEED = 0.1047; // rad/s，峰值 0.157 rad/s ≈ 1.5 rpm
       const DIG_SEC = 1.44; // 抓斗闭合切入货堆
       const DUMP_SEC = 1.44; // 开斗卸料
       const segDown = (HOLD_DROP - SAFE_DROP) / HOIST_SPEED;
