@@ -1015,7 +1015,7 @@
       // 但时序边界不能跟着货堆走：卸一抓后货堆变低、HOLD_DROP 变大、归一化边界随之前移，
       // 会把刚跨过 dumpAt 的抓斗重新"吞"回边界之前，下一帧再次触发卸料——
       // 实测 4 抓在 0.5 s 内被连锁扣光。故时序按"空舱最深下放"这个常量算，
-      // 实际下放深度仍用 HOLD_DROP；峰值速度 1.5×(32.1−9)/segDown = 1.33 m/s 不超限。
+      // 实际下放深度用锁存的 bc.holdDrop（见下）；峰值速度 1.5×(32.1−9)/segDown = 1.33 m/s 不超限。
       const TIMING_HOLD_DROP = 32.1;
 
       // 各段时长由「行程 ÷ 实机速度」算得，不写死相位比例：
@@ -1060,6 +1060,11 @@
           bc.phase = (bc.phase + effDt / cycleSec) % 1.0;
           const p = bc.phase;
 
+          // 货堆顶面在卸料瞬间下跳 0.246 m/抓。若另一台抓斗正处在下放途中，直接改设定值
+          // 会让位置单帧跳变（实测折算 6.4 m/s 尖峰）。故只在抓斗停到料斗上方之后
+          // （p ≥ b5）锁存下一次下放深度；下放段内设定值恒定，速度曲线不受卸料事件影响。
+          if (p >= b5 || typeof bc.holdDrop !== 'number') bc.holdDrop = HOLD_DROP;
+
           // 跨越 dumpAt 完成一次开斗卸料进受料斗
           if (prevP < dumpAt && p >= dumpAt && eastBulkBerth && typeof eastBulkBerth.onGrabUnloaded === 'function') {
             eastBulkBerth.onGrabUnloaded();
@@ -1070,13 +1075,13 @@
           let openFactor = 0.0;
 
           if (p < b1) {
-            drop = SAFE_DROP + (HOLD_DROP - SAFE_DROP) * smoothstep01(p / b1);
+            drop = SAFE_DROP + (bc.holdDrop - SAFE_DROP) * smoothstep01(p / b1);
             openFactor = 1.0 - smoothstep01(p / b1) * 0.4;
           } else if (p < b2) {
-            drop = HOLD_DROP;
+            drop = bc.holdDrop;
             openFactor = 0.6 * (1.0 - smoothstep01((p - b1) / (b2 - b1)));
           } else if (p < b3) {
-            drop = HOLD_DROP - (HOLD_DROP - SAFE_DROP) * smoothstep01((p - b2) / (b3 - b2));
+            drop = bc.holdDrop - (bc.holdDrop - SAFE_DROP) * smoothstep01((p - b2) / (b3 - b2));
           } else if (p < b4) {
             angle = SLEW_ANGLE * smoothstep01((p - b3) / (b4 - b3));
             drop = SAFE_DROP;
