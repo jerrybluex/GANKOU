@@ -292,6 +292,7 @@
 
     // Raycaster 鼠标点选
     const raycaster = new THREE.Raycaster();
+    raycaster.layers.enable(1); // 车辆网格在 layer 1（水体反射跳过），点选仍要能命中它们
     const pointerNdc = new THREE.Vector2();
     let downX = 0;
     let downY = 0;

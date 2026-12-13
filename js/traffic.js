@@ -1208,6 +1208,13 @@
 
     buildAxleWheels();
 
+    // 整车网格放到 layer 1：主相机与阴影相机可见，水体反射的镜像相机只看 layer 0，
+    // 避免 26 辆车在 512px 反射图里重复画上千个 draw call（车在反射里只有几像素）。
+    // 注：车体构件每件材质独立，按材质合并无收益，故不做 mergeStatic。
+    root.traverse((o) => {
+      if (o.isMesh) o.layers.set(1);
+    });
+
     return {
       root,
       tractorGroup,

@@ -254,6 +254,7 @@
     // 5. 实时平面镜面反射长江水体 (Three.js Water.js) + 降级水体着色器
     let planarWater = null;
     let fallbackWaterUniforms = null;
+    let reflectThisFrame = true; // main.js 每帧设置：静止相机下本帧是否重算水面反射
     const waterGeo = new THREE.PlaneGeometry(8000, 3600);
 
     if (ThreeExtras.Water) {
@@ -282,6 +283,29 @@
       planarWater.rotation.x = -Math.PI / 2;
       planarWater.position.set(25, CONFIG.WATER_Y, -1500);
       envGroup.add(planarWater);
+
+      // 反射要把整个场景重画进 512px 贴图（约 1400 draw calls），是逐帧最大开销之一。
+      // 相机静止时按 main.js 的三相位调度隔帧更新（与 GTAO 预通道错开）；
+      // 相机移动时必须逐帧更新，否则反射按旧视角错位、水面拖影。
+      // GTAO 的法线覆盖通道也会触发本回调，材质不同直接返回（该通道里水面已被隐藏）。
+      const lastWaterPos = new THREE.Vector3();
+      const lastWaterQuat = new THREE.Quaternion();
+      let waterCamValid = false;
+      const origWaterBeforeRender = planarWater.onBeforeRender;
+      planarWater.onBeforeRender = function (renderer, scene, camera, geometry, material, group) {
+        if (material !== planarWater.material) return;
+        const camMoved =
+          !waterCamValid ||
+          camera.position.distanceToSquared(lastWaterPos) > 1e-6 ||
+          Math.abs(camera.quaternion.dot(lastWaterQuat)) < 0.9999995;
+        if (camMoved) {
+          lastWaterPos.copy(camera.position);
+          lastWaterQuat.copy(camera.quaternion);
+          waterCamValid = true;
+        }
+        if (!camMoved && !reflectThisFrame) return;
+        origWaterBeforeRender.call(this, renderer, scene, camera, geometry, material, group);
+      };
     } else {
       fallbackWaterUniforms = {
         uTime: { value: 0 },
@@ -466,6 +490,10 @@
       group: envGroup,
       setAtmosphere,
       update,
+      // main.js 每帧调用：静止相机下本帧是否重算水面反射（与 GTAO 预通道错开相位）
+      setWaterReflectThisFrame(enabled) {
+        reflectThisFrame = !!enabled;
+      },
     };
   }
 

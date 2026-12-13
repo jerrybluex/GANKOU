@@ -989,6 +989,7 @@
     let activeOffset = null;
     let lastOffsetCheck = -Infinity;
     const losRay = new THREE.Raycaster();
+    losRay.layers.enable(1); // 车辆网格在 layer 1（水体反射跳过），遮挡检查仍需要看见它们
     const losFrom = new THREE.Vector3();
     const losTo = new THREE.Vector3();
     const losDir = new THREE.Vector3();

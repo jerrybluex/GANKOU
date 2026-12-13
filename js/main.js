@@ -103,6 +103,9 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // 阴影贴图每帧只重绘一次（见 animate 里的 needsUpdate）：
+    // GTAO 的法线预通道会把场景再渲染一遍，autoUpdate=true 时阴影会跟着重画第二遍。
+    renderer.shadowMap.autoUpdate = false;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = CONFIG.ATMOSPHERES.day.exposure;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -136,6 +139,14 @@
     const yard = window.PortTwin.Yard.buildYard(scene, registry);
     const traffic = window.PortTwin.Traffic.buildTraffic(scene, registry);
     const cranes = window.PortTwin.Cranes.buildCranes(scene, registry);
+
+    // 细节车辆（traffic.js 里车辆网格均放在 layer 1）：主相机与投影灯相机可见，
+    // 水体反射的镜像相机（默认只看 layer 0）跳过。阴影相机也必须开启 layer 1，
+    // 否则车辆不参与阴影贴图渲染、不再投下影子。
+    camera.layers.enable(1);
+    scene.traverse((o) => {
+      if (o.isLight && o.castShadow && o.shadow && o.shadow.camera) o.shadow.camera.layers.enable(1);
+    });
 
     // 给全场景材质注入大气透视共享 uniform（高度雾 + 太阳前向散射）
     if (window.PortTwin.Aerial) window.PortTwin.Aerial.patchScene(scene);
@@ -182,6 +193,8 @@
             gtaoPass.blendIntensity = 0.9;
             // GTAO 的法线/深度预通道会把半透明物体（光晕 Sprite、体积光锥、水花、标线）也当实体渲染，
             // 在它们背后生成一圈方形暗斑。预通道里把这些"软"物体整体隐藏。
+            // 水面也必须隐藏：Water 的 onBeforeRender 在每次被绘制时都会把整场景重画进 512px 反射图，
+            // GTAO 预通道这次场景渲染会让反射白白重算一遍（实测约 2100 draw calls/帧）。
             const origOverride = typeof gtaoPass.overrideVisibility === 'function' ? gtaoPass.overrideVisibility.bind(gtaoPass) : null;
             const origRestore = typeof gtaoPass.restoreVisibility === 'function' ? gtaoPass.restoreVisibility.bind(gtaoPass) : null;
             if (origOverride && origRestore) {
@@ -192,7 +205,8 @@
                 this.scene.traverse((o) => {
                   if (!o.material || !o.visible) return;
                   const mats = Array.isArray(o.material) ? o.material : [o.material];
-                  const soft = o.isSprite || mats.some((m) => m.transparent || m.depthWrite === false || m.blending === THREE.AdditiveBlending);
+                  const isWater = !Array.isArray(o.material) && o.material.uniforms && o.material.uniforms.size;
+                  const soft = o.isSprite || isWater || mats.some((m) => m.transparent || m.depthWrite === false || m.blending === THREE.AdditiveBlending);
                   if (soft) {
                     o.visible = false;
                     hiddenSoft.push(o);
@@ -358,6 +372,8 @@
       controls,
       registry,
       probe,
+      composer,
+      passes: { gtaoPass, bloomPass, gradePass },
       stats() {
         return {
           calls: renderer.info.render.calls,
@@ -373,6 +389,11 @@
     let fpsTimer = 0;
     let currentFps = 60;
     let firstFrameRendered = false;
+    // GTAO 法线/深度预通道与水面反射的节流状态（见 animate）
+    const gbufPos = new THREE.Vector3();
+    const gbufQuat = new THREE.Quaternion();
+    let gbufValid = false;
+    let framePhase = 0;
 
     function animate(now) {
       requestAnimationFrame(animate);
@@ -405,6 +426,28 @@
       if (sentinel) sentinel.update(rawDt, elapsed);
       hud.update(rawDt, elapsed, currentFps);
 
+      // GTAO 法线/深度预通道（整场景再画一遍，~2100 draw calls）与水面反射（~1400 draw calls）
+      // 是逐帧最大两笔 draw call 开销。相机静止时按三相位调度：第 0 帧只重算 GBuffer、
+      // 第 1 帧只更新反射、第 2 帧两者都复用（AO 着色仍逐帧计算）。相位错开保证任何一帧
+      // 的 draw call 都不叠加。相机移动时两者都逐帧重算，避免 AO / 反射按旧视角错位拖影。
+      // 相机是否移动用位置/朝向容差判断：阻尼收敛的亚毫米抖动不应触发重算。
+      const camMoved =
+        !gbufValid ||
+        camera.position.distanceToSquared(gbufPos) > 1e-6 ||
+        Math.abs(camera.quaternion.dot(gbufQuat)) < 0.9999995;
+      if (camMoved) {
+        gbufPos.copy(camera.position);
+        gbufQuat.copy(camera.quaternion);
+        gbufValid = true;
+      }
+      framePhase = (framePhase + 1) % 3;
+      if (gtaoPass) gtaoPass._renderGBuffer = camMoved || framePhase === 0;
+      if (env && typeof env.setWaterReflectThisFrame === 'function') {
+        env.setWaterReflectThisFrame(camMoved || framePhase === 1);
+      }
+
+      // 阴影贴图每帧只在第一次场景渲染（RenderPass）时更新；GTAO 法线预通道那次不再重画
+      renderer.shadowMap.needsUpdate = true;
       if (composer) {
         composer.render();
       } else {
