@@ -43,25 +43,40 @@
       </div>
 
       <div class="top-controls">
-        <div id="atmo-group" class="pill-group" role="group" aria-label="大气光照模式">
-          <button class="hud-btn active" data-atmo="day">晴朗白天</button>
-          <button class="hud-btn" data-atmo="golden">黄金日落</button>
-          <button class="hud-btn" data-atmo="mist">江面薄雾</button>
-          <button class="hud-btn" data-atmo="night">智慧夜景</button>
-        </div>
-
-        <button id="btn-play" class="hud-btn hud-btn-solo">⏸ 暂停</button>
-        <button id="btn-speed" class="hud-btn hud-btn-solo" title="切换仿真倍速">1x</button>
-        <button id="btn-quality" class="hud-btn hud-btn-solo active" title="切换画质档位：极致 / 均衡 / 流畅">画质:极致</button>
-        <button id="btn-bloom" class="hud-btn hud-btn-solo active" title="切换 HDR 泛光">光效</button>
-        <button id="btn-labels" class="hud-btn hud-btn-solo active">标牌</button>
-        <button id="btn-hud" class="hud-btn hud-btn-solo">收起面板</button>
-
         <span id="sentinel-source-badge" class="stat-chip sentinel-chip-demo">演示模式·演示数据</span>
         <button id="btn-sentinel-reports" class="hud-btn hud-btn-solo">试验报表</button>
-        <button id="btn-sentinel-allbadges" class="hud-btn hud-btn-solo" title="显示全部20个测点常驻标牌">全点标牌</button>
-        <span id="sim-clock" class="stat-chip">09:42:00</span>
-        <span id="fps-badge" class="stat-chip">60 FPS</span>
+        <button id="btn-open-demo-dock" class="hud-btn hud-btn-solo" title="打开或关闭离线彩排演示台">彩排演示</button>
+
+        <div class="scene-menu-wrap">
+          <button id="btn-scene-menu" class="hud-btn hud-btn-solo" title="光照、画质、倍速与标牌设置">⚙ 场景设置</button>
+          <div id="scene-settings-popover" class="hud-panel scene-popover hidden" role="dialog" aria-label="场景设置">
+            <div class="scene-pop-sec">
+              <div class="scene-pop-lbl">大气光照</div>
+              <div id="atmo-group" class="pill-group scene-atmo-grid" role="group" aria-label="大气光照模式">
+                <button class="hud-btn active" data-atmo="day">晴朗白天</button>
+                <button class="hud-btn" data-atmo="golden">黄金日落</button>
+                <button class="hud-btn" data-atmo="mist">江面薄雾</button>
+                <button class="hud-btn" data-atmo="night">智慧夜景</button>
+              </div>
+            </div>
+            <div class="scene-pop-sec">
+              <div class="scene-pop-lbl">仿真与显示</div>
+              <div class="scene-btn-grid">
+                <button id="btn-play" class="hud-btn hud-btn-solo">⏸ 暂停</button>
+                <button id="btn-speed" class="hud-btn hud-btn-solo" title="切换仿真倍速">1x</button>
+                <button id="btn-quality" class="hud-btn hud-btn-solo active" title="切换画质档位：极致 / 均衡 / 流畅">画质:极致</button>
+                <button id="btn-bloom" class="hud-btn hud-btn-solo active" title="切换 HDR 泛光">光效</button>
+                <button id="btn-labels" class="hud-btn hud-btn-solo active">标牌</button>
+                <button id="btn-sentinel-allbadges" class="hud-btn hud-btn-solo" title="显示全部20个测点常驻标牌">全点标牌</button>
+                <button id="btn-hud" class="hud-btn hud-btn-solo">收起面板</button>
+              </div>
+            </div>
+            <div class="scene-foot-stats">
+              <span id="sim-clock" class="stat-chip">09:42:00</span>
+              <span id="fps-badge" class="stat-chip">60 FPS</span>
+            </div>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -73,81 +88,97 @@
       </div>
 
       <div id="tab-sentinel" class="tab-pane">
-        <div id="sentinel-demo-banner" class="demo-banner">
-          当前为内置演示判定（演示数据）：供现场演练与离线验证，实测指标以 7.3 表为准。
-        </div>
-
-        <div>
-          <div class="section-head"><span>三态监测总览</span><span>20 测点</span></div>
+        <!-- 卡片1：极简三态状态条 -->
+        <div class="sentinel-card">
+          <div class="status-top-row">
+            <span id="sentinel-mode-pill" class="mode-pill">离线彩排模式</span>
+            <span class="mode-sub">共 20 测点</span>
+          </div>
           <div class="tri-grid">
             <div class="tri-card tri-normal"><div id="cnt-normal" class="num">20</div><div class="lbl">正常</div></div>
             <div class="tri-card tri-suspect"><div id="cnt-suspect" class="num">0</div><div class="lbl">可疑</div></div>
             <div class="tri-card tri-untrusted"><div id="cnt-untrusted" class="num">0</div><div class="lbl">不可信</div></div>
           </div>
-          <div class="condition-bar">
-            <div class="condition-info">
-              <span id="sentinel-cond-label">工况: 白班·常态装卸</span>
-              <span id="sentinel-baseline-badge" class="cond-badge">基线在线学习</span>
-            </div>
-            <button type="button" id="btn-switch-condition" class="btn-mini">切换工况</button>
+        </div>
+
+        <!-- 卡片2：5步闭环进度 + 唯一主操作按钮 -->
+        <div class="sentinel-card flow-card">
+          <div class="section-head"><span>业务闭环流程</span><span id="sentinel-flow-badge">第 1/5 步</span></div>
+          <div class="flow-target-row">
+            <span class="flow-target-lbl">当前测点</span>
+            <select id="sentinel-flow-target" class="sentinel-select flow-target-select" aria-label="选择业务监管测点"></select>
           </div>
-        </div>
-
-        <div>
-          <div class="section-head"><span>五区域定位筛选</span></div>
-          <div id="sentinel-zone-filters" class="zone-filter-row"></div>
-        </div>
-
-        <div>
-          <div class="section-head"><span>待复核 / 联动挂起区</span></div>
-          <div id="sentinel-review-list" class="review-list"></div>
-        </div>
-
-        <div>
-          <div class="section-head"><span>故障用例注入 (HIL 共用)</span></div>
-          <div class="inject-form">
-            <select id="sentinel-point-select" class="sentinel-select" aria-label="选择目标测点"></select>
-            <select id="sentinel-scenario-select" class="sentinel-select" aria-label="选择故障用例"></select>
-            <div id="sentinel-scenario-desc" class="inject-desc"></div>
-            <div class="btn-row-3">
-              <button type="button" id="btn-sentinel-inject" class="hud-btn hud-btn-solo btn-danger">注入故障</button>
-              <button type="button" id="btn-sentinel-clear-pt" class="hud-btn hud-btn-solo">撤销该点</button>
-              <button type="button" id="btn-sentinel-clear-all" class="hud-btn hud-btn-solo">全部复归</button>
-            </div>
+          <div id="sentinel-flow-steps" class="flow-steps">
+            <div class="flow-step is-active" data-step="1"><span class="step-dot">1</span><span class="step-txt"><b>实时监测</b><em>传感器正常运行中</em></span></div>
+            <div class="flow-step" data-step="2"><span class="step-dot">2</span><span class="step-txt"><b>AI 抓可疑</b><em>发现异常波动，亮黄警</em></span></div>
+            <div class="flow-step" data-step="3"><span class="step-dot">3</span><span class="step-txt"><b>管理员派单</b><em>审核证据并指派工程师</em></span></div>
+            <div class="flow-step" data-step="4"><span class="step-dot">4</span><span class="step-txt"><b>机器狗比对</b><em>到场采样，双曲线实锤故障</em></span></div>
+            <div class="flow-step" data-step="5"><span class="step-dot">5</span><span class="step-txt"><b>现场校零修复</b><em>校准重合，复测归档闭环</em></span></div>
           </div>
-        </div>
-
-        <div>
-          <div class="section-head">
-            <span>告警分级与洪水抑制</span>
-            <div style="display:flex;gap:4px;">
-              <button type="button" id="btn-sentinel-hint3" class="btn-mini" title="触发一条三级提示级告警">三级提示</button>
-              <button type="button" id="btn-sentinel-flood" class="btn-mini" title="演示 ISA-18.2 10min >10条自动抑制">洪水测试</button>
-            </div>
-          </div>
-          <div id="sentinel-alarm-list" class="alarm-list"></div>
-        </div>
-
-        <div>
-          <div class="section-head"><span>运维工单闭环与留痕</span></div>
-          <div id="sentinel-wo-list" class="wo-list"></div>
+          <button type="button" id="btn-flow-next" class="flow-primary-btn is-idle" disabled>● 监测正常 · 持续守望</button>
           <div class="btn-row-2" style="margin-top:6px;">
-            <button type="button" id="btn-export-json" class="hud-btn hud-btn-solo">导出留痕 JSON</button>
-            <button type="button" id="btn-export-csv" class="hud-btn hud-btn-solo">导出留痕 CSV</button>
+            <button type="button" id="btn-open-compare" class="hud-btn hud-btn-solo">双曲线比对</button>
+            <button type="button" id="btn-export-json" class="hud-btn hud-btn-solo">导出溯源包</button>
           </div>
         </div>
 
-        <div>
-          <div class="section-head"><span>环节五 · 断网缓存补传</span></div>
-          <div class="link-box">
-            <div id="sentinel-link-state">链路正常（在线实时）</div>
-            <div id="sentinel-link-progress" class="link-stats">产生:0 条 · 已补:0 · 重复:0</div>
-            <div class="btn-row-2">
-              <button type="button" id="btn-offline-start" class="hud-btn hud-btn-solo">模拟断网(10m)</button>
-              <button type="button" id="btn-offline-recover" class="hud-btn hud-btn-solo">恢复并补传</button>
-            </div>
+        <!-- 卡片3：现场 4 大实装设备实时卡（2×2 大字网格，点击定位） -->
+        <div class="sentinel-card">
+          <div class="section-head"><span>现场 4 大实装设备</span><span>点击飞镜头</span></div>
+          <div class="device-grid">
+            <button type="button" class="device-card state-normal" id="dev-card-temp" data-dev-focus="SS-01.TEMP">
+              <div class="dev-head"><span>变电温度</span><span class="dev-dot"></span></div>
+              <div class="dev-val" id="dev-val-temp">-- ℃</div>
+              <div class="dev-sub" id="dev-sub-temp">SS-01 · 正常</div>
+            </button>
+            <button type="button" class="device-card state-normal" id="dev-card-dust" data-dev-focus="YD-01.PM10">
+              <div class="dev-head"><span>堆场粉尘</span><span class="dev-dot"></span></div>
+              <div class="dev-val" id="dev-val-dust">-- µg/m³</div>
+              <div class="dev-sub" id="dev-sub-dust">YD-01 · 正常</div>
+            </button>
+            <button type="button" class="device-card state-normal" id="dev-card-di" data-dev-focus="SS-03.PD">
+              <div class="dev-head"><span>状态干接点</span><span class="dev-dot"></span></div>
+              <div class="dev-val" id="dev-val-di">断开(0)</div>
+              <div class="dev-sub" id="dev-sub-di">SS-03 · 正常</div>
+            </button>
+            <button type="button" class="device-card is-rover" id="dev-card-rover" data-dev-focus="ROVER">
+              <div class="dev-head"><span>宇树机器狗</span><span class="dev-dot"></span></div>
+              <div class="dev-val" id="dev-val-rover">待命</div>
+              <div class="dev-sub" id="dev-sub-rover">便携基准盒 86%</div>
+            </button>
+          </div>
+          <div class="ai-inline-bar">
+            <span>端侧 AI</span>
+            <code id="sentinel-ai-line">耗时 -- ms · 分 -- · z --</code>
           </div>
         </div>
+
+        <!-- 卡片4：链路与缓存状态 -->
+        <div class="sentinel-card">
+          <div class="section-head"><span>链路与缓存状态</span><span id="sentinel-link-state">网络在线</span></div>
+          <div id="sentinel-link-progress" class="link-stats" style="margin:4px 0 0;">已存:0 条 · 已补:0 · 重复:0</div>
+        </div>
+
+        <!-- 业务台账、分区与工单详情（默认折叠，纯业务功能） -->
+        <details class="sentinel-drawer">
+          <summary>⚙ 工单、告警与分区详情</summary>
+          <div class="drawer-inner">
+            <button type="button" id="btn-export-csv" class="hud-btn hud-btn-solo">导出台账 CSV</button>
+            <div class="condition-bar">
+              <div class="condition-info">
+                <span id="sentinel-cond-label">工况: 白班·常态装卸</span>
+                <span id="sentinel-baseline-badge" class="cond-badge">基线在线学习</span>
+              </div>
+            </div>
+            <div class="section-head"><span>五区域定位筛选</span></div>
+            <div id="sentinel-zone-filters" class="zone-filter-row"></div>
+            <div class="section-head"><span>异常测点与工单明细</span></div>
+            <div id="sentinel-review-list" class="review-list"></div>
+            <div id="sentinel-wo-list" class="wo-list"></div>
+            <div class="section-head"><span>告警流水</span></div>
+            <div id="sentinel-alarm-list" class="alarm-list"></div>
+          </div>
+        </details>
       </div>
 
       <div id="tab-port" class="tab-pane hidden">
@@ -224,25 +255,106 @@
     </nav>
 
     <div class="hint-tip">左键旋转 · 右键平移 · 滚轮缩放 · 点击绿色/黄色/红色测点信标查看表9证据包 · H 隐藏界面</div>
+
+    <!-- 独立悬浮：离线彩排演示台（与左侧真实业务操控完全分离） -->
+    <aside id="sentinel-demo-dock" class="hud-panel demo-dock hidden" aria-label="彩排演示台">
+      <div class="demo-dock-head">
+        <div>
+          <div class="demo-dock-title">彩排演示台 · 模拟控制</div>
+          <div class="demo-dock-sub">仅用于离线演练与故障注入，不影响真实硬件链路</div>
+        </div>
+        <button type="button" id="btn-close-demo-dock" class="insp-close" title="关闭彩排演示台">×</button>
+      </div>
+      <div class="demo-dock-body">
+        <div class="demo-sec-lbl">闭环演练（作用于左栏当前测点）</div>
+        <div class="btn-row-2">
+          <button type="button" id="btn-demo-drift" class="hud-btn hud-btn-solo">制造当前点漂移</button>
+          <button type="button" id="btn-demo-mobile" class="hud-btn hud-btn-solo">模拟机器狗采样</button>
+        </div>
+        <div class="btn-row-2">
+          <button type="button" id="btn-demo-repair" class="hud-btn hud-btn-solo">模拟人工修回</button>
+          <button type="button" id="btn-sentinel-clear-all" class="hud-btn hud-btn-solo">全部复位</button>
+        </div>
+        <button type="button" id="btn-sim-real-over" class="hud-btn hud-btn-solo">模拟真实超温分支（双端一致超限）</button>
+
+        <div class="demo-sec-lbl">断网缓存与规则压测</div>
+        <div class="btn-row-2">
+          <button type="button" id="btn-offline-start" class="hud-btn hud-btn-solo">模拟断网</button>
+          <button type="button" id="btn-offline-recover" class="hud-btn hud-btn-solo">恢复补传</button>
+        </div>
+        <div class="demo-mini-row">
+          <button type="button" id="btn-switch-condition" class="hud-btn hud-btn-solo">切换工况</button>
+          <button type="button" id="btn-sentinel-hint3" class="hud-btn hud-btn-solo">三级提示</button>
+          <button type="button" id="btn-sentinel-flood" class="hud-btn hud-btn-solo">洪水抑制</button>
+        </div>
+
+        <div class="demo-sec-lbl">指定测点故障用例注入</div>
+        <div class="inject-form">
+          <select id="sentinel-point-select" class="sentinel-select" aria-label="选择目标测点"></select>
+          <select id="sentinel-scenario-select" class="sentinel-select" aria-label="选择故障用例"></select>
+          <div id="sentinel-scenario-desc" class="inject-desc"></div>
+          <div class="btn-row-2">
+            <button type="button" id="btn-sentinel-inject" class="hud-btn hud-btn-solo btn-danger">注入用例</button>
+            <button type="button" id="btn-sentinel-clear-pt" class="hud-btn hud-btn-solo">撤销该点</button>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- 复核与不可信弹窗提示条（方案表8） -->
   <div id="sentinel-toast-layer" class="sentinel-toast-layer"></div>
 
-  <!-- 试验报表模态框（跑批 / 对照 / 指标总表 / 终端自检 / 知识产权边界） -->
+  <!-- 试验报表模态框（v2：双盒自检 / 端侧AI / 双曲线记录 / 7.3指标 / 自主边界与载具声明） -->
   <div id="sentinel-report-modal" class="sentinel-modal hidden" role="dialog" aria-modal="true">
     <div class="hud-panel sentinel-modal-card">
       <div class="modal-header">
         <div class="modal-tabs">
-          <button type="button" class="hud-btn active" data-report-tab="batch">跑批成绩单(环节二)</button>
-          <button type="button" class="hud-btn" data-report-tab="cross">仿真-实物对照(环节三)</button>
-          <button type="button" class="hud-btn" data-report-tab="kpi">关键指标总表(表33)</button>
-          <button type="button" class="hud-btn" data-report-tab="terminal">终端与HIL自检(环节一)</button>
-          <button type="button" class="hud-btn" data-report-tab="ip">系统边界与留痕(表26)</button>
+          <button type="button" class="hud-btn active" data-report-tab="dualbox">双盒自检与标定</button>
+          <button type="button" class="hud-btn" data-report-tab="ai">端侧 AI 与证据</button>
+          <button type="button" class="hud-btn" data-report-tab="compare">双曲线核查记录</button>
+          <button type="button" class="hud-btn" data-report-tab="kpi">关键指标(7.3表)</button>
+          <button type="button" class="hud-btn" data-report-tab="ip">自主边界与载具声明</button>
         </div>
         <button type="button" id="btn-report-close" class="insp-close" title="关闭">×</button>
       </div>
       <div id="sentinel-report-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 第四/五幕主角：固定哨兵 vs 机器狗移动基准 实时双曲线对比弹窗 -->
+  <div id="sentinel-compare-modal" class="sentinel-modal hidden" role="dialog" aria-modal="true">
+    <div class="hud-panel compare-modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="compare-title">固定哨兵 vs 宇树移动基准 · 物理跨源实时双曲线比对</div>
+          <div id="compare-subtitle" class="compare-subtitle">目标测点：SS-01.TEMP · 容差阈值：5.0 ℃ · 独立移动裁判（防同源共因失效）</div>
+        </div>
+        <button type="button" id="btn-compare-close" class="insp-close" title="关闭">×</button>
+      </div>
+      <div class="compare-kpi-row">
+        <div class="compare-kpi fixed">
+          <div class="lbl">架上固定传感器</div>
+          <div id="compare-val-fixed" class="val">--</div>
+        </div>
+        <div class="compare-kpi mobile">
+          <div class="lbl">机器狗现场实测</div>
+          <div id="compare-val-mobile" class="val">--</div>
+        </div>
+        <div class="compare-kpi delta">
+          <div class="lbl">两者相差</div>
+          <div id="compare-val-delta" class="val">--</div>
+        </div>
+      </div>
+      <div id="compare-verdict-banner" class="compare-verdict-banner">等待移动基准采样帧...</div>
+      <div id="compare-chart-wrap" class="compare-chart-wrap"></div>
+      <div class="compare-footer">
+        <span id="compare-dog-status" class="compare-dog-status">宇树载具状态：待命</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-compare-sim-sample" class="hud-btn hud-btn-solo">下发采样指令</button>
+          <button type="button" id="btn-compare-export" class="hud-btn hud-btn-solo">导出比对报告</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -261,6 +373,7 @@
   <script defer src="js/sentinel/points.js"></script>
   <script defer src="js/sentinel/facilities.js"></script>
   <script defer src="js/sentinel/markers.js"></script>
+  <script defer src="js/sentinel/rover.js"></script>
   <script defer src="js/sentinel/protocol.js"></script>
   <script defer src="js/sentinel/mock-engine.js"></script>
   <script defer src="js/sentinel/panel.js"></script>

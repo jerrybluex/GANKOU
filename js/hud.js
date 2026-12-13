@@ -348,9 +348,10 @@
       const p = state.selectedPick;
       if (!p) return;
       const fp = typeof p.getFocusPoint === 'function' ? p.getFocusPoint() : p.focusPoint;
-      const off = p.cameraOffset || [-35, 24, 42];
+      const off =
+        typeof p.getCameraOffset === 'function' ? p.getCameraOffset() : p.cameraOffset || [-35, 24, 42];
       flyTo([fp[0] + off[0], fp[1] + off[1], fp[2] + off[2]], fp, 42, 0.9);
-      if (p.type === 'truck') {
+      if (p.type === 'truck' || p.type === 'sentinel_rover') {
         state.followingPick = true;
       }
     }
@@ -445,6 +446,14 @@
 
     function update(dt, elapsed, fps) {
       if (flyAnim) {
+        // 跟拍目标在飞行途中移动时，落点跟着目标走，落地即可无缝跟拍
+        if (state.followingPick && state.selectedPick && typeof state.selectedPick.getFocusPoint === 'function') {
+          const fp = state.selectedPick.getFocusPoint();
+          flyAnim.endPos.x += fp[0] - flyAnim.endTarget.x;
+          flyAnim.endPos.y += fp[1] - flyAnim.endTarget.y;
+          flyAnim.endPos.z += fp[2] - flyAnim.endTarget.z;
+          flyAnim.endTarget.set(fp[0], fp[1], fp[2]);
+        }
         flyAnim.elapsed += dt;
         const rawT = Math.min(1, flyAnim.elapsed / flyAnim.duration);
         const ease = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
@@ -462,6 +471,14 @@
         controls.target.set(fp[0], fp[1], fp[2]);
         camera.position.x += deltaX;
         camera.position.z += deltaZ;
+        if (typeof state.selectedPick.getCameraOffset === 'function') {
+          // 目标给出当前通视机位，镜头平滑贴过去（机位被遮挡时会自动换位）
+          const off = state.selectedPick.getCameraOffset();
+          const k = 1 - Math.exp(-dt * 3.5);
+          camera.position.x += (fp[0] + off[0] - camera.position.x) * k;
+          camera.position.y += (fp[1] + off[1] - camera.position.y) * k;
+          camera.position.z += (fp[2] + off[2] - camera.position.z) * k;
+        }
       }
 
       if (state.selectedPick) {

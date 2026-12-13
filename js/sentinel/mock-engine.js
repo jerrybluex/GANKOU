@@ -41,11 +41,15 @@
     return `${dirs[idx]} ${Math.round(deg)}°`;
   }
 
-  function createMockEngine({ scenarios, onSample, onVerdict, onAlarm, onWorkorder, onLink, onCondition, onTerminal }) {
+  function createMockEngine({ scenarios, onSample, onVerdict, onAlarm, onWorkorder, onLink, onCondition, onTerminal, onAiStatus, onMobileSample, getRoverState }) {
     const { POINTS } = window.PortTwin.SentinelPoints;
     const scenarioMap = new Map((scenarios || []).map((s) => [s.id, s]));
 
     let enabled = true;
+    const livePoints = new Set();
+    let aiFocusPoint = 'SS-01.TEMP';
+    let mobileTimer = null;
+    let repairTimer = null;
     let tickCount = 0;
     let alarmSeq = 1;
     let woSeq = 1;
@@ -217,6 +221,28 @@
       const p = inj.params || {};
 
       switch (inj.mode) {
+        case 'demo_drift': {
+          // 全 20 测点通用演练异常：平滑漂移并稳态钳位在量程安全带内（不越限误触 L1）
+          if (pt.signal === 'DI') {
+            val = pt.normal[0] === 0 ? 1 : 0;
+            break;
+          }
+          const progress = Math.min(1, Math.max(0, ageS / 3.0));
+          const baseStart = pt.id === 'SS-01.TEMP' ? 45.2 : pt.id === 'GT-03.LPR' ? 180 : mid;
+          let targetPeak;
+          if (pt.id === 'SS-01.TEMP') {
+            targetPeak = 74.8;
+          } else if (pt.id === 'GT-03.LPR') {
+            targetPeak = 720;
+          } else {
+            const safeMax = pt.range[1] - span * 0.08;
+            const normSpan = Math.max(0.01, pt.normal[1] - pt.normal[0]);
+            targetPeak = Math.min(safeMax, pt.normal[1] + Math.max(span * 0.22, normSpan * 1.35));
+          }
+          const jitterAmp = span <= 10 ? 0.02 : span <= 100 ? 0.35 : span * 0.004;
+          val = baseStart + (targetPeak - baseStart) * progress + (Math.random() - 0.5) * jitterAmp;
+          break;
+        }
         case 'ramp': {
           const slope = Number(p.slope_pct_per_min || 2) / 100;
           val = val + span * slope * (simAgeS / 60);
@@ -396,6 +422,14 @@
           softTriggers.push('L2.baseline_deviation');
           features.push({ name: 'z', value: Number(z.toFixed(2)), threshold: 3.0 });
         }
+      } else if (ch.inject && ch.inject.mode === 'demo_drift') {
+        z = 4.5;
+        softTriggers.push('L3.physics_consistency_anomaly', 'L4.unsupervised_score_high');
+        features.push({
+          name: pt.signal === 'DI' ? '开关变位异常' : '计数偏离',
+          value: pt.signal === 'DI' ? (val >= 0.5 ? '异常闭合(1)' : '异常断开(0)') : Math.round(val),
+          threshold: '正常工况',
+        });
       }
 
       // ---- L3 跨源互证 ----
@@ -500,12 +534,16 @@
 
       if (!ch.suspectSince) ch.suspectSince = now;
 
-      // 可疑状态持续超降级窗口未恢复 -> 自动升级不可信（表 8）
-      if (ch.conclusion === 'suspect' && now - ch.suspectSince >= DOWNGRADE_WINDOW_MS) {
+      // 可疑状态持续超降级窗口未恢复，或已被机器狗物理比对实锤故障 -> 升级/保持不可信
+      if ((ch.inject && ch.inject.confirmedUntrusted) || (ch.conclusion === 'suspect' && now - ch.suspectSince >= DOWNGRADE_WINDOW_MS && (!ch.inject || ch.inject.mode !== 'demo_drift'))) {
         const takeover = pt.backupPoint || '人工';
-        const rules = softTriggers.concat(['L2.suspect_timeout_downgrade']);
-        const woId = ensureWorkorder(ch, 1, `可疑超时未恢复，升级不可信 (${rules.join(', ')})`);
-        emitAlarm(ch, 1, 'L2.suspect_timeout_downgrade', `${pt.id} 可疑持续超降级窗口未恢复，自动升级不可信`);
+        const isDogConfirmed = !!(ch.inject && ch.inject.confirmedUntrusted);
+        const ruleTag = isDogConfirmed ? 'L3.mobile_cross_verify_fail' : 'L2.suspect_timeout_downgrade';
+        const rules = softTriggers.concat([ruleTag]);
+        const woId = ensureWorkorder(ch, 1, isDogConfirmed ? `机器狗物理比对实锤故障 (${rules.join(', ')})` : `可疑超时未恢复，升级不可信 (${rules.join(', ')})`);
+        if (ch.conclusion !== 'untrusted') {
+          emitAlarm(ch, 1, ruleTag, `${pt.id} ${isDogConfirmed ? '双曲线比对实锤零漂故障' : '可疑持续超降级窗口未恢复'}，升级不可信`);
+        }
         ch.conclusion = 'untrusted';
         return {
           conclusion: 'untrusted',
@@ -517,9 +555,9 @@
             baseline_version: ch.baselineVersion,
             condition: conditionState.label,
             baseline_frozen: frozen,
-            confidence: 0.97,
-            confidence_source: '可疑持续超降级窗口自动升级',
-            actions: ['联动回路挂起', `接管方:${takeover}`, `升级处置工单 ${woId}`],
+            confidence: 0.99,
+            confidence_source: isDogConfirmed ? '机器狗物理跨源比对实锤' : '可疑持续超降级窗口自动升级',
+            actions: ['联动回路挂起', `接管方:${takeover}`, `处置工单 ${woId}`],
           },
           takeover,
         };
@@ -550,30 +588,31 @@
 
     function emitTerminalTelemetry() {
       if (typeof onTerminal !== 'function') return;
-      const analogIds = ['YD-01.PM10', 'SS-01.TEMP', 'PH-01.PRESS', 'CR-01.CO'];
+      if (livePoints.has('SS-01.TEMP')) return;
+      const analogIds = ['SS-01.TEMP'];
       const analog_ma = analogIds.map((pid) => {
         const ch = channels.get(pid);
         const span = Math.max(1e-6, ch.point.range[1] - ch.point.range[0]);
         const ma = 4 + ((ch.value - ch.point.range[0]) / span) * 16;
-        const hil_ma = ma + (Math.random() - 0.5) * 0.03;
+        const ref_ma = ma + (Math.random() - 0.5) * 0.03;
         return {
           point: pid,
           ma: Number(ma.toFixed(2)),
-          hil_ma: Number(hil_ma.toFixed(2)),
-          err_pct: Number(((Math.abs(ma - hil_ma) / 16) * 100).toFixed(2)),
+          ref_ma: Number(ref_ma.toFixed(2)),
+          err_pct: Number(((Math.abs(ma - ref_ma) / 16) * 100).toFixed(2)),
         };
       });
-      const rs485Ch = channels.get('YD-04.WIND');
+      const rs485Ch = channels.get('YD-01.PM10');
       onTerminal({
         type: 'terminal',
         from: 'mock',
         voltage_v: Number((24.04 + (Math.random() - 0.5) * 0.12).toFixed(2)),
         mcu_temp_c: Number((38.2 + (Math.random() - 0.5) * 0.6).toFixed(1)),
-        firmware: 'STM32F407-v1.4.2',
+        firmware: 'ESP32-S3-v2.0-edge',
         wdt_resets: 0,
         sd_usage_pct: 12.4,
-        rs485_latency_ms: Math.round(13 + Math.random() * 4),
-        rs485_point: `YD-04.WIND (${rs485Ch ? Number(rs485Ch.value).toFixed(1) : '--'} m/s)`,
+        rs485_latency_ms: Math.round(11 + Math.random() * 4),
+        rs485_point: `YD-01.PM10 (${rs485Ch ? Number(rs485Ch.value).toFixed(1) : '--'} µg/m³)`,
         analog_ma,
       });
     }
@@ -599,6 +638,7 @@
 
       if (linkState.mode === 'offline') {
         POINTS.forEach((pt) => {
+          if (livePoints.has(pt.id)) return;
           const ch = channels.get(pt.id);
           const s = synthesizeValue(ch, t);
           ch.seq++;
@@ -610,6 +650,7 @@
       }
 
       channels.forEach((ch) => {
+        if (livePoints.has(ch.point.id)) return;
         const s = synthesizeValue(ch, t);
         ch.value = s.val;
         ch.seq++;
@@ -629,6 +670,22 @@
           activeScenario: ch.inject ? ch.inject.scenarioId : null,
           ts: now,
         });
+        if (ch.point.id === aiFocusPoint && typeof onAiStatus === 'function') {
+          const zObj = (res.evidence && Array.isArray(res.evidence.features)) ? res.evidence.features.find((f) => f.name === 'z') : null;
+          const zVal = zObj ? Number(zObj.value) : (res.conclusion === 'normal' ? 0.42 : 4.5);
+          const score = res.conclusion === 'normal' ? Math.min(0.32, 0.1 + zVal * 0.05) : Math.min(0.95, 0.58 + zVal * 0.06);
+          onAiStatus({
+            type: 'ai_status',
+            from: 'mock',
+            point: ch.point.id,
+            model_ver: 'iforest-v2-demo',
+            infer_ms: Number((1.6 + Math.random() * 0.5).toFixed(2)),
+            anomaly_score: Number(score.toFixed(2)),
+            z_score: Number(zVal.toFixed(2)),
+            state: res.conclusion,
+            ts: now,
+          });
+        }
       });
 
       emitTerminalTelemetry();
@@ -715,25 +772,164 @@
       }
     }
 
-    function startOfflineCache(burstMinutes = 10) {
+    function startOfflineCache(burstSeconds = 25) {
       if (linkState.replayTimer) {
         clearInterval(linkState.replayTimer);
         linkState.replayTimer = null;
       }
       linkState.mode = 'offline';
-      const burstSteps = Math.max(0, Math.round(burstMinutes * 3));
-      const baseTs = Date.now() - burstMinutes * 60 * 1000;
-      for (let s = 0; s < burstSteps; s++) {
-        POINTS.forEach((pt) => {
-          const ch = channels.get(pt.id);
-          ch.seq++;
-          linkState.cachedRecords.push({ point: pt.id, value: ch.value, seq: ch.seq, ts: baseTs + s * 1000 });
-        });
+      const burstSteps = Math.max(1, Math.round(burstSeconds));
+      const baseTs = Date.now() - burstSteps * 1000;
+      const targetPt = channels.get('SS-01.TEMP') || channels.values().next().value;
+      if (targetPt) {
+        for (let s = 0; s < burstSteps; s++) {
+          targetPt.seq++;
+          linkState.cachedRecords.push({ point: targetPt.point.id, value: targetPt.value, seq: targetPt.seq, ts: baseTs + s * 1000 });
+        }
       }
       linkState.expected = linkState.cachedRecords.length;
       linkState.replayed = 0;
       linkState.duplicates = 0;
       onLink({ type: 'link', from: 'mock', state: 'offline', expected: linkState.expected, replayed: 0, duplicates: 0 });
+    }
+
+    function markLivePoint(pointId) {
+      if (pointId) livePoints.add(pointId);
+    }
+
+    function setAiFocusPoint(pointId) {
+      if (channels.has(pointId)) {
+        aiFocusPoint = pointId;
+        step();
+      }
+    }
+
+    function startMockDrift(pointId = 'SS-01.TEMP') {
+      const ch = channels.get(pointId);
+      if (!ch) return false;
+      if (repairTimer) { clearInterval(repairTimer); repairTimer = null; }
+      aiFocusPoint = pointId;
+      ch.inject = {
+        scenarioId: 'TC-01',
+        mode: 'demo_drift',
+        params: { target: 'auto' },
+        startedAt: Date.now() - 2800,
+        frozenVal: null,
+      };
+      ch.sameCount = 0;
+      ch.softStreak = 3;
+      step();
+      return true;
+    }
+
+    function startMockMobileInspect(pointId = 'SS-01.TEMP', isRealFault = true) {
+      if (typeof onMobileSample !== 'function') return false;
+      if (mobileTimer) { clearInterval(mobileTimer); mobileTimer = null; }
+      const ch = channels.get(pointId);
+      const pt = ch ? ch.point : POINTS[0];
+      const span = Math.max(1e-6, pt.range[1] - pt.range[0]);
+      const digits = pt.signal === 'DI' ? 0 : span <= 10 ? 2 : span <= 100 ? 1 : 0;
+      const baseRef = ptMid(pt);
+      const realVal = isRealFault ? baseRef : (ch ? ch.value : baseRef);
+      let enrouteTicks = 0;
+      let sampleTicks = 0;
+      onMobileSample({
+        type: 'mobile_sample',
+        from: 'mock',
+        dog_id: 'unitree-01',
+        target_point: pt.id,
+        state: 'enroute',
+        value: Number(Number(realVal).toFixed(digits)),
+        unit: pt.unit,
+        aux_pm10: 62.4,
+        battery_pct: 86,
+        ts: Date.now(),
+      });
+      mobileTimer = setInterval(() => {
+        const rState = typeof getRoverState === 'function' ? getRoverState() : null;
+        const roverEnroute = rState
+          ? (rState.mode === 'enroute' && rState.targetPointId === pt.id)
+          : (enrouteTicks < 2);
+        let state;
+        if (roverEnroute && enrouteTicks < 75) {
+          enrouteTicks++;
+          state = 'enroute';
+        } else {
+          sampleTicks++;
+          state = sampleTicks < 10 ? 'sampling' : 'done';
+        }
+        const jitterAmp = pt.signal === 'DI' ? 0 : span <= 10 ? 0.03 : span <= 100 ? 0.35 : span * 0.004;
+        const jitter = (Math.random() - 0.5) * jitterAmp;
+        onMobileSample({
+          type: 'mobile_sample',
+          from: 'mock',
+          dog_id: 'unitree-01',
+          target_point: pt.id,
+          state,
+          value: Number((realVal + jitter).toFixed(digits)),
+          unit: pt.unit,
+          aux_pm10: Number((62.4 + (Math.random() - 0.5) * 3).toFixed(1)),
+          battery_pct: 86,
+          ts: Date.now(),
+        });
+        if (state === 'done') {
+          clearInterval(mobileTimer);
+          mobileTimer = null;
+        }
+      }, 900);
+      return true;
+    }
+
+    function confirmFaultUntrusted(pointId) {
+      const ch = channels.get(pointId);
+      if (!ch) return;
+      if (ch.inject) ch.inject.confirmedUntrusted = true;
+      ch.conclusion = 'untrusted';
+    }
+
+    function startMockRepair(pointId = 'SS-01.TEMP') {
+      const ch = channels.get(pointId);
+      if (!ch) return false;
+      if (repairTimer) { clearInterval(repairTimer); repairTimer = null; }
+      const targetVal = ptMid(ch.point);
+      ch.inject = null;
+      if (ch.point.signal === 'DI') {
+        repairTimer = setTimeout(() => {
+          repairTimer = null;
+          ch.value = targetVal;
+          ch.sameCount = 0;
+          ch.softStreak = 0;
+          ch.suspectSince = null;
+          ch.conclusion = 'normal';
+          step();
+        }, 900);
+        return true;
+      }
+      let stepsLeft = 4;
+      repairTimer = setInterval(() => {
+        stepsLeft--;
+        ch.value = ch.value + (targetVal - ch.value) * 0.58;
+        if (stepsLeft <= 0) {
+          clearInterval(repairTimer);
+          repairTimer = null;
+          ch.value = targetVal;
+          ch.sameCount = 0;
+          ch.softStreak = 0;
+          ch.suspectSince = null;
+          ch.conclusion = 'normal';
+          step();
+        } else {
+          onSample({ type: 'sample', from: 'mock', point: ch.point.id, value: ch.value, aux: '', seq: ++ch.seq, ts: Date.now() });
+        }
+      }, 650);
+      return true;
+    }
+
+    function ptMid(pt) {
+      if (pt.signal === 'DI') return pt.normal[0];
+      if (pt.id === 'SS-01.TEMP') return 45.3;
+      if (pt.id === 'GT-03.LPR') return 180;
+      return (pt.normal[0] + pt.normal[1]) * 0.5;
     }
 
     function recoverAndReplay() {
@@ -773,18 +969,20 @@
       timerId = setInterval(step, 1000);
     }
 
-    function setEnabled(v) {
-      enabled = !!v;
-    }
-
     return {
       start,
       step,
-      setEnabled,
       isEnabled: () => enabled,
+      markLivePoint,
+      getLivePoints: () => Array.from(livePoints),
+      setAiFocusPoint,
       injectScenario,
       clearPoint,
       clearAll,
+      startMockDrift,
+      startMockMobileInspect,
+      confirmFaultUntrusted,
+      startMockRepair,
       simulateFlood,
       triggerLevel3Hint,
       switchCondition,

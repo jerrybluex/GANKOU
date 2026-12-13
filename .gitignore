@@ -8,3 +8,7 @@ node_modules/
 
 # 验收截图（约 22 MB，需要时用 git add -f 强制加入）
 docs/verification/*.png
+
+# 本地工具状态（EasyEDA 会话产物、WorkBuddy 记忆）
+.easyeda/
+.workbuddy/

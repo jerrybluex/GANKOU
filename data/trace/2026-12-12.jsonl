@@ -1,0 +1,39 @@
+{"ts":1797037450351,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797037528826,"type":"inject","run_id":"RUN-1797037528826","scenario":"TC-01","point":"GT-03.LPR","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1797041579996,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797042000431,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797042346795,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797059141818,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797059326353,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797059469640,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797059548541,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797059600797,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797073731929,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797074222607,"type":"workorder","id":"WO-20261212-0001","point":"CR-01.CO","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1797074224466,"type":"workorder","id":"WO-20261212-0001","point":"CR-01.CO","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1797074278366,"type":"workorder","id":"WO-20261212-0001","point":"CR-01.CO","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1797075592358,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797075717954,"type":"workorder","id":"WO-20261212-0001","point":"YD-01.PM10","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1797075721110,"type":"workorder","id":"WO-20261212-0001","point":"YD-01.PM10","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1797075773656,"type":"workorder","id":"WO-20261212-0002","point":"CR-01.CO","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1797075774419,"type":"workorder","id":"WO-20261212-0002","point":"CR-01.CO","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1797077467771,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797077819212,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797077940681,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797077981196,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797078067325,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797078147293,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797078259947,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797078611472,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797079466302,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797079523596,"type":"workorder","id":"WO-20261212-0001","point":"YD-05.VSPD","level":1,"status":"inspecting","assignee":"值班负责人","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1797079693808,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797079891148,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797080512944,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797080838910,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797081691466,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797082046772,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797083245353,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797091817650,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797092601294,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797109443231,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}

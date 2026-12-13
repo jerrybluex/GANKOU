@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -47,7 +48,7 @@ const server = http.createServer((req, res) => {
 
 /* ------------------------------------------------------------------
  * 零依赖 WebSocket 消息中枢 (/ws)
- * 孪生、判定内核、采集终端、HIL 仿真盒都连到这里；任一方发来的 JSON 消息
+ * 孪生、判定内核、固定端与移动基准 ESP32 采集终端都连到这里；任一方发来的 JSON 消息
  * 原样广播给其余所有连接，并追加写入 data/trace/<日期>.jsonl 作为留痕。
  * 消息格式见 docs/sentinel/protocol.md
  * ------------------------------------------------------------------ */
@@ -173,14 +174,48 @@ server.on('upgrade', (req, socket) => {
     }
   });
 
-  const drop = () => clients.delete(client);
+  const drop = () => {
+    const wasEdge = client.role === 'terminal' || client.role === 'kernel';
+    clients.delete(client);
+    if (wasEdge) {
+      const stillHasEdge = Array.from(clients).some((c) => c.role === 'terminal' || c.role === 'kernel');
+      if (!stillHasEdge) {
+        const offlineMsg = JSON.stringify({
+          type: 'link',
+          from: 'hub',
+          state: 'offline',
+          reason: 'terminal_disconnected',
+          ts: Date.now(),
+        });
+        traceWrite(offlineMsg);
+        broadcast(offlineMsg, client);
+      }
+    }
+  };
   socket.on('close', drop);
   socket.on('error', drop);
 });
 
+function getLanIPv4List() {
+  const res = [];
+  const nets = os.networkInterfaces();
+  for (const name of Object.keys(nets)) {
+    for (const net of nets[name] || []) {
+      if (net.family === 'IPv4' && !net.internal) {
+        res.push(net.address);
+      }
+    }
+  }
+  return res;
+}
+
 const onListening = () => {
   const hostLabel = HOST || '127.0.0.1';
   console.log(`Sentinel twin serving at http://${hostLabel}:${PORT}  (WebSocket hub: ws://${hostLabel}:${PORT}/ws)`);
+  const lans = getLanIPv4List();
+  if (lans.length > 0) {
+    lans.forEach((ip) => console.log(`  LAN WebSocket for ESP32: ws://${ip}:${PORT}/ws`));
+  }
 };
 if (HOST) {
   server.listen(PORT, HOST, onListening);

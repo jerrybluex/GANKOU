@@ -1,0 +1,292 @@
+{"ts":1796951193760,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796954778852,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796954921086,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796955098394,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796961713969,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796969451484,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796969998288,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"type":"hello","role":"kernel","ts":1796970988167,"from":"kernel"}
+{"type":"hello","role":"twin","ts":1796970988167,"from":"twin"}
+{"type":"verdict","point":"YD-01.PM10","conclusion":"suspect","evidence":{"pad":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},"ts":1796970988280,"from":"kernel"}
+{"type":"link","from":"hub","state":"offline","reason":"terminal_disconnected","ts":1796970988283}
+{"type":"hello","role":"terminal","name":"esp32-s3-fixed","ts":1796970988498,"from":"terminal"}
+{"type":"hello","role":"mobile","name":"esp32-unitree-ref","ts":1796970988501,"from":"mobile"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796970988502,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2001,"ts":1796970988502,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":45.2,"seq":2001,"aux":"14.43 mA","ts":1796970988501,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69,"seq":2001,"ts":1796970988502,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":14.43,"ref_ma":14.43,"err_pct":0.08}],"ts":1796970988502,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":52,"seq":2002,"aux":"15.52 mA","ts":1796970989004,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796970989005,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2002,"ts":1796970989005,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.1,"seq":2002,"ts":1796970989005,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":15.52,"ref_ma":15.52,"err_pct":0.08}],"ts":1796970989005,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2003,"ts":1796970989208,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":61.5,"seq":2003,"aux":"17.04 mA","ts":1796970989207,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.5,"seq":2003,"ts":1796970989208,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796970989208,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":17.04,"ref_ma":17.04,"err_pct":0.08}],"ts":1796970989208,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":69.2,"seq":2004,"aux":"18.27 mA","ts":1796970989410,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2004,"ts":1796970989410,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.8,"seq":2004,"ts":1796970989410,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796970989410,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":18.27,"ref_ma":18.27,"err_pct":0.08}],"ts":1796970989410,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2005,"ts":1796970989612,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796970989612,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2005,"aux":"19.17 mA","ts":1796970989611,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.6,"seq":2005,"ts":1796970989612,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970989612,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.8,"seq":2006,"ts":1796970989814,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2006,"aux":"19.17 mA","ts":1796970989813,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970989814,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2006,"ts":1796970989814,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970989814,"from":"terminal"}
+{"type":"workorder","id":"WO-SIM-0001","point":"SS-01.TEMP","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已派单，调度机器狗核查","ts":1796970989814,"from":"terminal"}
+{"type":"verdict","point":"SS-01.TEMP","conclusion":"suspect","evidence":{"trigger_rules":["L2.baseline_deviation","L4.unsupervised_score_high"],"channels":["SS-01.TEMP","SS-03.PD"],"window":{"start":1796970929813,"end":1796970989813,"samples":60},"features":[{"name":"z","value":4.71,"threshold":3}],"baseline_version":"slow-day_normal-v1 / fast-esp32-v1","confidence":0.91,"confidence_source":"L2 + L4 端侧无监督一致支持","actions":["生成可疑复核工单","联动转保守侧"]},"ts":1796970989814,"from":"terminal"}
+{"type":"alarm","id":"AL-SIM-01","level":2,"point":"SS-01.TEMP","rule":"L2.baseline_deviation","text":"零点缓慢漂移持续越限","suppressed":false,"ts":1796970989814,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"enroute","value":45.2,"unit":"℃","aux_pm10":64,"battery_pct":86,"ts":1796970990229,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":68.8,"seq":2007,"ts":1796970990493,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2007,"aux":"19.17 mA","ts":1796970990492,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2007,"ts":1796970990493,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970990493,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970990493,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.2,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970990632,"from":"mobile"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2008,"ts":1796970990757,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.3,"seq":2008,"ts":1796970990757,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2008,"aux":"19.17 mA","ts":1796970990757,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970990757,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970990757,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.1,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970990819,"from":"mobile"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.3,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970991004,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":68.8,"seq":2009,"ts":1796970991019,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970991019,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2009,"ts":1796970991019,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970991020,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2009,"aux":"19.17 mA","ts":1796970991019,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.3,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970991187,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":67,"seq":2010,"ts":1796970991280,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2010,"aux":"19.17 mA","ts":1796970991280,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2010,"ts":1796970991280,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970991280,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970991280,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.3,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970991373,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":68.7,"seq":2011,"ts":1796970991542,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2011,"ts":1796970991542,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2011,"aux":"19.17 mA","ts":1796970991541,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970991542,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970991542,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.1,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970991557,"from":"mobile"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.3,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970991743,"from":"mobile"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2012,"aux":"19.17 mA","ts":1796970991804,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.1,"seq":2012,"ts":1796970991804,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970991804,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970991804,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2012,"ts":1796970991804,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.1,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796970991927,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":67.3,"seq":2013,"ts":1796970992065,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2013,"aux":"19.17 mA","ts":1796970992064,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2013,"ts":1796970992065,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970992065,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796970992065,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2014,"ts":1796970992112,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"done","value":45.2,"unit":"℃","aux_pm10":64.1,"battery_pct":85,"ts":1796970992111,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":68.8,"seq":2014,"ts":1796970992112,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2014,"aux":"19.17 mA","ts":1796970992112,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796970992112,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796970992112,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2015,"ts":1796970992419,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":62,"seq":2015,"aux":"17.12 mA","ts":1796970992419,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":17.12,"ref_ma":17.12,"err_pct":0.08}],"ts":1796970992419,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.6,"seq":2015,"ts":1796970992419,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796970992419,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2016,"ts":1796970992635,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.8,"seq":2016,"ts":1796970992635,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796970992635,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":15.36,"ref_ma":15.36,"err_pct":0.08}],"ts":1796970992635,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":51,"seq":2016,"aux":"15.36 mA","ts":1796970992634,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.2,"seq":2017,"ts":1796970992849,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":14.45,"ref_ma":14.45,"err_pct":0.08}],"ts":1796970992849,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":45.3,"seq":2017,"aux":"14.45 mA","ts":1796970992849,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2017,"ts":1796970992849,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796970992849,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":45.3,"seq":2018,"aux":"14.45 mA","ts":1796970993063,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2018,"ts":1796970993064,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.8,"seq":2018,"ts":1796970993064,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796970993064,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":14.45,"ref_ma":14.45,"err_pct":0.08}],"ts":1796970993064,"from":"terminal"}
+{"type":"verdict","point":"SS-01.TEMP","conclusion":"normal","evidence":{"trigger_rules":[],"channels":["SS-01.TEMP","unitree-01.MLX90614"],"features":[{"name":"复测残差","value":0.1,"threshold":2}],"confidence":0.98,"confidence_source":"维修复测合格","actions":["恢复正常联动"]},"ts":1796970993064,"from":"terminal"}
+{"type":"link","state":"offline","expected":26,"replayed":0,"duplicates":0,"ts":1796970993064,"from":"terminal"}
+{"type":"workorder","id":"WO-SIM-0001","point":"SS-01.TEMP","level":2,"status":"closed","assignee":"硬件维修工程师 A","note":"零位漂移校回，复测温差 0.1℃","ts":1796970993064,"from":"terminal"}
+{"type":"link","state":"replay","expected":26,"replayed":14,"duplicates":0,"ts":1796970993326,"from":"terminal"}
+{"type":"link","state":"online","expected":26,"replayed":26,"duplicates":0,"ts":1796970993540,"from":"terminal"}
+{"type":"link","from":"hub","state":"offline","reason":"terminal_disconnected","ts":1796970993851}
+{"ts":1796971131716,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796971581413,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796971842535,"type":"clear","run_id":"CLR-1796971842535","point":"YD-01.PM10","from":"twin"}
+{"ts":1796971843337,"type":"clear","run_id":"CLR-1796971843337","point":"*","from":"twin"}
+{"ts":1796971903345,"type":"workorder","id":"WO-20261211-0001","point":"SS-01.TEMP","level":1,"status":"inspecting","assignee":"值班负责人","note":"升级处置：触发硬判据 L1.range_exceeded","from":"twin"}
+{"ts":1796971903345,"type":"mobile_cmd","dog_id":"unitree-01","target_point":"SS-01.TEMP","action":"start_sample","duration_s":15,"from":"twin"}
+{"ts":1796972125943,"type":"clear","run_id":"CLR-1796972125943","point":"YD-01.PM10","from":"twin"}
+{"ts":1796972127758,"type":"clear","run_id":"CLR-1796972127758","point":"YD-01.PM10","from":"twin"}
+{"ts":1796972150232,"type":"inject","run_id":"RUN-1796972150232","scenario":"TC-01","point":"YD-03.NOISE","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796972261237,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796972331480,"type":"inject","run_id":"RUN-1796972331480","scenario":"TC-01","point":"SS-02.HUM","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796972400936,"type":"mobile_cmd","dog_id":"unitree-01","target_point":"SS-02.HUM","action":"start_sample","duration_s":15,"from":"twin"}
+{"ts":1796972400937,"type":"workorder","id":"WO-20261211-0001","point":"SS-02.HUM","level":1,"status":"inspecting","assignee":"值班负责人","note":"升级处置：可疑超时未恢复，升级不可信 (L2.baseline_deviation, L2.suspect_timeout_downgrade)","from":"twin"}
+{"ts":1796972442993,"type":"mobile_cmd","dog_id":"unitree-01","target_point":"SS-02.HUM","action":"start_sample","duration_s":15,"from":"twin"}
+{"ts":1796972442993,"type":"workorder","id":"WO-20261211-0001","point":"SS-02.HUM","level":1,"status":"inspecting","assignee":"值班负责人","note":"升级处置：触发硬判据 L1.range_exceeded","from":"twin"}
+{"ts":1796972459598,"type":"mobile_cmd","dog_id":"unitree-01","target_point":"SS-02.HUM","action":"start_sample","duration_s":15,"from":"twin"}
+{"ts":1796972459599,"type":"workorder","id":"WO-20261211-0001","point":"SS-02.HUM","level":1,"status":"inspecting","assignee":"值班负责人","note":"升级处置：触发硬判据 L1.range_exceeded","from":"twin"}
+{"type":"hello","role":"terminal","name":"esp32-s3-fixed","ts":1796972654038,"from":"terminal"}
+{"type":"hello","role":"mobile","name":"esp32-unitree-ref","ts":1796972654039,"from":"mobile"}
+{"type":"sample","point":"SS-01.TEMP","value":45.2,"seq":2001,"aux":"14.43 mA","ts":1796972654039,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2001,"ts":1796972654040,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":70,"seq":2001,"ts":1796972654040,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796972654040,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":14.43,"ref_ma":14.43,"err_pct":0.08}],"ts":1796972654040,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":52,"seq":2002,"aux":"15.52 mA","ts":1796972654544,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.7,"seq":2002,"ts":1796972654545,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2002,"ts":1796972654545,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796972654545,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":15.52,"ref_ma":15.52,"err_pct":0.08}],"ts":1796972654545,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":61.5,"seq":2003,"aux":"17.04 mA","ts":1796972654746,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2003,"ts":1796972654746,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796972654746,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.3,"seq":2003,"ts":1796972654746,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":17.04,"ref_ma":17.04,"err_pct":0.08}],"ts":1796972654746,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2004,"ts":1796972654947,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":69.2,"seq":2004,"aux":"18.27 mA","ts":1796972654947,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796972654947,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68,"seq":2004,"ts":1796972654947,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":18.27,"ref_ma":18.27,"err_pct":0.08}],"ts":1796972654947,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2005,"ts":1796972655149,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2005,"aux":"19.17 mA","ts":1796972655149,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.8,"seq":2005,"ts":1796972655149,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972655149,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796972655149,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972655351,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.7,"seq":2006,"ts":1796972655351,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2006,"ts":1796972655351,"from":"terminal"}
+{"type":"verdict","point":"SS-01.TEMP","conclusion":"suspect","evidence":{"trigger_rules":["L2.baseline_deviation","L4.unsupervised_score_high"],"channels":["SS-01.TEMP","SS-03.PD"],"window":{"start":1796972595350,"end":1796972655350,"samples":60},"features":[{"name":"z","value":4.71,"threshold":3}],"baseline_version":"slow-day_normal-v1 / fast-esp32-v1","confidence":0.91,"confidence_source":"L2 + L4 端侧无监督一致支持","actions":["生成可疑复核工单","联动转保守侧"]},"ts":1796972655351,"from":"terminal"}
+{"type":"alarm","id":"AL-SIM-01","level":2,"point":"SS-01.TEMP","rule":"L2.baseline_deviation","text":"零点缓慢漂移持续越限","suppressed":false,"ts":1796972655351,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972655351,"from":"terminal"}
+{"type":"workorder","id":"WO-SIM-0001","point":"SS-01.TEMP","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已派单，调度机器狗核查","ts":1796972655351,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2006,"aux":"19.17 mA","ts":1796972655351,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"enroute","value":45.2,"unit":"℃","aux_pm10":64,"battery_pct":86,"ts":1796972655754,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":67.5,"seq":2007,"ts":1796972656020,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2007,"aux":"19.17 mA","ts":1796972656019,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972656020,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2007,"ts":1796972656020,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972656020,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.2,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972656158,"from":"mobile"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972656282,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2008,"aux":"19.17 mA","ts":1796972656281,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.6,"seq":2008,"ts":1796972656282,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2008,"ts":1796972656282,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972656282,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.2,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972656343,"from":"mobile"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.1,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972656527,"from":"mobile"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2009,"aux":"19.17 mA","ts":1796972656543,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2009,"ts":1796972656543,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972656543,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.8,"seq":2009,"ts":1796972656543,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972656544,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.3,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972656714,"from":"mobile"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972656807,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.1,"seq":2010,"ts":1796972656807,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2010,"aux":"19.17 mA","ts":1796972656807,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2010,"ts":1796972656807,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972656807,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.1,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972656900,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":68.4,"seq":2011,"ts":1796972657058,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972657058,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972657058,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2011,"ts":1796972657058,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2011,"aux":"19.17 mA","ts":1796972657058,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.2,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972657090,"from":"mobile"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.3,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972657277,"from":"mobile"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2012,"aux":"19.17 mA","ts":1796972657308,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.6,"seq":2012,"ts":1796972657308,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972657308,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2012,"ts":1796972657308,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972657308,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"sampling","value":45.2,"unit":"℃","aux_pm10":63.8,"battery_pct":86,"ts":1796972657464,"from":"mobile"}
+{"type":"sample","point":"YD-01.PM10","value":67.9,"seq":2013,"ts":1796972657558,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2013,"aux":"19.17 mA","ts":1796972657558,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972657559,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.81,"z_score":4.71,"state":"suspect","ts":1796972657559,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2013,"ts":1796972657558,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2014,"ts":1796972657651,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":74.8,"seq":2014,"aux":"19.17 mA","ts":1796972657651,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":19.17,"ref_ma":19.17,"err_pct":0.08}],"ts":1796972657651,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.9,"seq":2014,"ts":1796972657651,"from":"terminal"}
+{"type":"mobile_sample","dog_id":"unitree-01","target_point":"SS-01.TEMP","state":"done","value":45.2,"unit":"℃","aux_pm10":64.1,"battery_pct":85,"ts":1796972657651,"from":"mobile"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796972657651,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":62,"seq":2015,"aux":"17.12 mA","ts":1796972657964,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.4,"seq":2015,"ts":1796972657965,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2015,"ts":1796972657965,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796972657965,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":17.12,"ref_ma":17.12,"err_pct":0.08}],"ts":1796972657965,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":51,"seq":2016,"aux":"15.36 mA","ts":1796972658166,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":15.36,"ref_ma":15.36,"err_pct":0.08}],"ts":1796972658166,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":68.6,"seq":2016,"ts":1796972658166,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796972658166,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2016,"ts":1796972658166,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":69.9,"seq":2017,"ts":1796972658370,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":45.3,"seq":2017,"aux":"14.45 mA","ts":1796972658370,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2017,"ts":1796972658370,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.93,"z_score":5.4,"state":"untrusted","ts":1796972658371,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":14.45,"ref_ma":14.45,"err_pct":0.08}],"ts":1796972658371,"from":"terminal"}
+{"type":"sample","point":"SS-01.TEMP","value":45.3,"seq":2018,"aux":"14.45 mA","ts":1796972658572,"from":"terminal"}
+{"type":"terminal","voltage_v":24.08,"mcu_temp_c":38.4,"firmware":"ESP32-S3-v2.0-edge","wdt_resets":0,"sd_usage_pct":12.4,"rs485_latency_ms":13,"rs485_point":"YD-01.PM10 (68.5 µg/m³)","analog_ma":[{"point":"SS-01.TEMP","ma":14.45,"ref_ma":14.45,"err_pct":0.08}],"ts":1796972658572,"from":"terminal"}
+{"type":"ai_status","point":"SS-01.TEMP","model_ver":"iforest-v2-cal","infer_ms":1.8,"anomaly_score":0.11,"z_score":0.42,"state":"normal","ts":1796972658572,"from":"terminal"}
+{"type":"sample","point":"SS-03.PD","value":0,"seq":2018,"ts":1796972658572,"from":"terminal"}
+{"type":"sample","point":"YD-01.PM10","value":67.9,"seq":2018,"ts":1796972658572,"from":"terminal"}
+{"type":"verdict","point":"SS-01.TEMP","conclusion":"normal","evidence":{"trigger_rules":[],"channels":["SS-01.TEMP","unitree-01.MLX90614"],"features":[{"name":"复测残差","value":0.1,"threshold":2}],"confidence":0.98,"confidence_source":"维修复测合格","actions":["恢复正常联动"]},"ts":1796972658573,"from":"terminal"}
+{"type":"link","state":"offline","expected":26,"replayed":0,"duplicates":0,"ts":1796972658573,"from":"terminal"}
+{"type":"workorder","id":"WO-SIM-0001","point":"SS-01.TEMP","level":2,"status":"closed","assignee":"硬件维修工程师 A","note":"零位漂移校回，复测温差 0.1℃","ts":1796972658573,"from":"terminal"}
+{"type":"link","state":"replay","expected":26,"replayed":14,"duplicates":0,"ts":1796972658836,"from":"terminal"}
+{"type":"link","state":"online","expected":26,"replayed":26,"duplicates":0,"ts":1796972659039,"from":"terminal"}
+{"type":"link","from":"hub","state":"offline","reason":"terminal_disconnected","ts":1796972659351}
+{"ts":1796972908702,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796972961184,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796972968554,"type":"inject","run_id":"RUN-1796972968554","scenario":"TC-01","point":"YD-01.PM10","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796972969327,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796973416812,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796973575093,"type":"workorder","id":"WO-20261211-0001","point":"SS-01.TEMP","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1796973579092,"type":"workorder","id":"WO-20261211-0001","point":"SS-01.TEMP","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1796973703743,"type":"workorder","id":"WO-20261211-0001","point":"SS-01.TEMP","level":2,"status":"closed","assignee":"硬件维修工程师 A","note":"零位漂移校回，双曲线重合复测合格","from":"twin"}
+{"ts":1796973708247,"type":"workorder","id":"WO-20261211-0002","point":"SS-01.TEMP","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1796973708966,"type":"workorder","id":"WO-20261211-0002","point":"SS-01.TEMP","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1796973861598,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796974009707,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796974167046,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796974208903,"type":"workorder","id":"WO-20261211-0001","point":"YD-01.PM10","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1796974210149,"type":"workorder","id":"WO-20261211-0001","point":"YD-01.PM10","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1796974217794,"type":"workorder","id":"WO-20261211-0001","point":"YD-01.PM10","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1796974345079,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796974559875,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796975135784,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796975156057,"type":"clear","run_id":"CLR-1796975156057","point":"*","from":"twin"}
+{"ts":1796975753188,"type":"inject","run_id":"RUN-1796975753188","scenario":"TC-01","point":"PH-02.FLOW","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796975764384,"type":"inject","run_id":"RUN-1796975764384","scenario":"TC-01","point":"PH-02.FLOW","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1796975788220,"type":"workorder","id":"WO-20261211-0002","point":"PH-02.FLOW","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1796975789029,"type":"workorder","id":"WO-20261211-0002","point":"PH-02.FLOW","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1796976145992,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796980077083,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796990575122,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796990731868,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796990858028,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796990935701,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796991062052,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796995816634,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796996531229,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796997157927,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796999138144,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1796999400469,"type":"workorder","id":"WO-20261211-0001","point":"SS-01.TEMP","level":2,"status":"dispatched","assignee":"运维工程师","note":"管理员已审证派单，准备机器狗核查","from":"twin"}
+{"ts":1796999401705,"type":"workorder","id":"WO-20261211-0001","point":"SS-01.TEMP","level":2,"status":"inspecting","assignee":"运维工程师","note":"调度宇树载具携便携基准盒现场采样 15s","from":"twin"}
+{"ts":1796999995219,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797000045916,"type":"inject","run_id":"RUN-1797000045916","scenario":"TC-01","point":"SS-03.PD","params":{"mode":"ramp","slope_pct_per_min":2,"duration_s":300},"from":"twin"}
+{"ts":1797022946198,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797023197345,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}
+{"ts":1797031496601,"type":"hello","role":"twin","name":"port-sentinel-twin","from":"twin"}

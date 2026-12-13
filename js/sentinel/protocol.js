@@ -11,13 +11,15 @@
     let ws = null;
     let connected = false;
     let kernelOnline = false;
+    let terminalOnline = false;
+    let mobileOnline = false;
     let lastKernelTs = 0;
     let reconnectTimer = null;
     let destroyed = false;
 
     function notifyStatus() {
       if (typeof onStatus === 'function') {
-        onStatus({ connected, kernelOnline, lastKernelTs });
+        onStatus({ connected, kernelOnline, terminalOnline, mobileOnline, lastKernelTs });
       }
     }
 
@@ -50,12 +52,28 @@
           return;
         }
         if (!msg || typeof msg.type !== 'string') return;
-        if (msg.from === 'kernel' || msg.from === 'terminal' || msg.from === 'hil') {
+        if (msg.from === 'kernel' || msg.from === 'terminal' || msg.from === 'mobile') {
+          let changed = false;
           if (msg.from === 'kernel') {
+            if (!kernelOnline) changed = true;
             kernelOnline = true;
             lastKernelTs = Date.now();
-            notifyStatus();
           }
+          if (msg.from === 'terminal') {
+            if (!terminalOnline) changed = true;
+            terminalOnline = true;
+            lastKernelTs = Date.now();
+          }
+          if (msg.from === 'mobile') {
+            if (!mobileOnline) changed = true;
+            mobileOnline = true;
+          }
+          if (changed) notifyStatus();
+        }
+        if (msg.type === 'link' && msg.state === 'offline' && msg.reason === 'terminal_disconnected') {
+          terminalOnline = false;
+          kernelOnline = false;
+          notifyStatus();
         }
         if (typeof onMessage === 'function') {
           onMessage(msg);
@@ -104,7 +122,7 @@
       send,
       destroy,
       isConnected: () => connected,
-      hasKernel: () => kernelOnline,
+      hasMobile: () => mobileOnline,
     };
   }
 

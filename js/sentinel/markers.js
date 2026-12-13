@@ -416,6 +416,11 @@
       return e ? e.pickInfo : null;
     }
 
+    function getPointState(pointId) {
+      const e = pointEntries.get(pointId);
+      return e ? e.state : null;
+    }
+
     function getSummaryCounts() {
       let normal = 0;
       let suspect = 0;
@@ -442,6 +447,7 @@
       setLabelsVisible,
       update,
       getPickInfo,
+      getPointState,
       getSummaryCounts,
       getAllStates,
     };
