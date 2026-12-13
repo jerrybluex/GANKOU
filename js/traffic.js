@@ -464,12 +464,11 @@
       }),
     };
 
-    for (let i = 0; i < truckCount; i++) {
-      const routeIdx = i % routes.length;
-      const route = routes[routeIdx];
-      const hasBox = i % 3 !== 2;
-      const boxMat = containerMaterials[i % containerMaterials.length];
+    const externalRoutes = buildExternalGateRoutes();
+    const externalTruckCount = 8;
 
+    function spawnTruck({ id, route, routeIdx, sDist, hasBox, liveryIdx, maxSpeed, isExternalGate }) {
+      const boxMat = containerMaterials[liveryIdx % containerMaterials.length];
       const meshParts = createArticulatedTruckMesh({
         cabMats,
         hasBox,
@@ -495,25 +494,18 @@
         registry.nightLights.push(beam);
       }
 
-      // 计算无初始冲突的均匀环线起点
-      const countInRoute = Math.ceil(truckCount / routes.length);
-      const slotInRoute = Math.floor(i / routes.length);
-      let sDist = ((slotInRoute / countInRoute) * route.totalLength + routeIdx * 28) % route.totalLength;
-      sDist = findClearSpawnDist(route, sDist, trucks);
-
-      // 港区堆场道路限速 15–25 km/h：5.6–7.2 m/s（20–26 km/h）。
-      // 原 10.8–13.0 m/s 在 7.5 m 转弯半径处侧向加速度达 16 m/s²，远超轮胎附着极限。
-      const maxSpeed = 5.6 + (i % 3) * 0.8;
       const truckState = {
-        id: `T${String(i + 1).padStart(2, '0')}`,
-        index: i,
+        id,
+        index: trucks.length,
         routeIdx,
+        isExternalGate: !!isExternalGate,
+        inTurnaround: false,
         group: meshParts.root,
         tractor: meshParts.tractorGroup,
         trailer: meshParts.trailerGroup,
         boxMesh: meshParts.boxMesh,
         containerMaterials,
-        liveryIdx: i % containerMaterials.length,
+        liveryIdx: liveryIdx % containerMaterials.length,
         wheels: meshParts.wheels,
         brakeLights: meshParts.brakeLights,
         brakeMat: meshParts.brakeMat,
@@ -578,25 +570,33 @@
       const pickInfo = {
         type: 'truck',
         id: truckState.id,
-        title: `港内集卡 ${truckState.id}`,
-        subtitle: '6×4 牵引头 + 40ft 鹅颈骨架半挂车',
+        title: isExternalGate ? `疏港外集卡 ${truckState.id}` : `港内集卡 ${truckState.id}`,
+        subtitle: isExternalGate ? '进出智慧卡口 · 6×4 牵引头 + 40ft 骨架挂车' : '6×4 牵引头 + 40ft 鹅颈骨架半挂车',
         focusPoint: [0, CONFIG.DECK_Y + 3, 0],
         cameraOffset: [-18, 12, 22],
         getFocusPoint() {
           return [meshParts.root.position.x, meshParts.root.position.y + 2, meshParts.root.position.z];
         },
         getTelemetry() {
-          const statusStr = truckState.parkedAtCrane
-            ? `在岸桥 ${truckState.assignedCrane.state.id} 下装卸`
-            : truckState.assignedCrane
-            ? `前往岸桥 ${truckState.assignedCrane.state.id} 对位`
-            : truckState.parkedAtYardCrane
-            ? `在场桥 ${truckState.assignedYardCrane.state.id} 下交接`
-            : truckState.assignedYardCrane
-            ? `前往场桥 ${truckState.assignedYardCrane.state.id} 对位`
-            : truckState.yielding
-            ? '路口 / 跟车智能礼让'
-            : '港内通道正常巡航';
+          let statusStr;
+          if (isExternalGate) {
+            const kz = truckState.pts.kingpin.z;
+            if (kz >= 190 && kz <= 212) statusStr = '通过智慧卡口称重识别';
+            else if (kz > 212) statusStr = truckState.pts.tz < 0 ? '疏港大道进港中' : '疏港大道出港离场';
+            else statusStr = '港内堆场转运作业中';
+          } else {
+            statusStr = truckState.parkedAtCrane
+              ? `在岸桥 ${truckState.assignedCrane.state.id} 下装卸`
+              : truckState.assignedCrane
+              ? `前往岸桥 ${truckState.assignedCrane.state.id} 对位`
+              : truckState.parkedAtYardCrane
+              ? `在场桥 ${truckState.assignedYardCrane.state.id} 下交接`
+              : truckState.assignedYardCrane
+              ? `前往场桥 ${truckState.assignedYardCrane.state.id} 对位`
+              : truckState.yielding
+              ? '路口 / 跟车智能礼让'
+              : '港内通道正常巡航';
+          }
           return [
             { label: '车辆编号', value: truckState.id },
             { label: '运行线路', value: route.name },
@@ -621,6 +621,52 @@
 
       trucks.push(truckState);
     }
+
+    for (let i = 0; i < truckCount; i++) {
+      const routeIdx = i % routes.length;
+      const route = routes[routeIdx];
+      const countInRoute = Math.ceil(truckCount / routes.length);
+      const slotInRoute = Math.floor(i / routes.length);
+      let sDist = ((slotInRoute / countInRoute) * route.totalLength + routeIdx * 28) % route.totalLength;
+      sDist = findClearSpawnDist(route, sDist, trucks);
+
+      spawnTruck({
+        id: `T${String(i + 1).padStart(2, '0')}`,
+        route,
+        routeIdx,
+        sDist,
+        hasBox: i % 3 !== 2,
+        liveryIdx: i % containerMaterials.length,
+        // 港区堆场道路限速 15–25 km/h：5.6–7.2 m/s（20–26 km/h）。
+        // 原 10.8–13.0 m/s 在 7.5 m 转弯半径处侧向加速度达 16 m/s²，远超轮胎附着极限。
+        maxSpeed: 5.6 + (i % 3) * 0.8,
+        isExternalGate: false,
+      });
+    }
+
+    // 8 台外集卡沿东西疏港快速路与疏港大道持续进出智慧卡口
+    for (let g = 0; g < externalTruckCount; g++) {
+      const eIdx = g % externalRoutes.length;
+      const route = externalRoutes[eIdx];
+      const slot = Math.floor(g / externalRoutes.length);
+      const count = externalTruckCount / externalRoutes.length;
+      const phaseOffset = eIdx === 0 ? 575 : 676; // 保证开机即可见一辆车正在过卡口进港
+      let sDist = ((slot / count) * route.totalLength + phaseOffset) % route.totalLength;
+      sDist = findClearSpawnDist(route, sDist, trucks);
+
+      spawnTruck({
+        id: `G${String(g + 1).padStart(2, '0')}`,
+        route,
+        routeIdx: routes.length + eIdx,
+        sDist,
+        hasBox: g % 4 !== 3,
+        liveryIdx: (g * 3 + 2) % containerMaterials.length,
+        maxSpeed: 11.4 + (g % 3) * 0.9,
+        isExternalGate: true,
+      });
+    }
+
+    if (registry) registry.trucks = trucks;
 
     let wakeTime = 0;
 
@@ -663,8 +709,9 @@
       // 子步进物理更新（步长 <= 0.05s，防止高倍速下跨步穿模）
       const subSteps = Math.max(1, Math.ceil(effDt / 0.05));
       const stepDt = effDt / subSteps;
+      const roverState = registry ? registry.rover : null;
       for (let s = 0; s < subSteps; s++) {
-        stepTruckTraffic(trucks, stepDt, CONFIG, stsList, transferRtgList, berths);
+        stepTruckTraffic(trucks, stepDt, CONFIG, stsList, transferRtgList, berths, roverState);
       }
 
       // 同步刹车灯亮度与旋转车轮姿态
@@ -674,6 +721,32 @@
         tr.brakeMat.emissiveIntensity = braking ? 2.4 : 0.35;
         for (let w = 0; w < tr.wheels.length; w++) {
           tr.wheels[w].rotation.x = tr.wheelAngle;
+        }
+      }
+
+      // 智慧卡口 4 组道闸自动感应抬杆与落杆
+      const barriers = registry && Array.isArray(registry.gateBarriers) ? registry.gateBarriers : null;
+      if (barriers) {
+        for (let i = 0; i < barriers.length; i++) {
+          const b = barriers[i];
+          let triggered = false;
+          for (let j = 0; j < trucks.length; j++) {
+            const pts = trucks[j].pts;
+            const checkPts = [pts.front, pts.kingpin, pts.rear];
+            for (let k = 0; k < checkPts.length; k++) {
+              const p = checkPts[k];
+              if (Math.abs(p.x - b.x) < 3.4 && p.z >= b.z - 13.0 && p.z <= b.z + 13.0) {
+                triggered = true;
+                break;
+              }
+            }
+            if (triggered) break;
+          }
+          const targetAngle = triggered ? 1.38 : 0;
+          const step = 3.8 * effDt;
+          if (b.angle < targetAngle) b.angle = Math.min(targetAngle, b.angle + step);
+          else if (b.angle > targetAngle) b.angle = Math.max(targetAngle, b.angle - step);
+          if (b.pivot) b.pivot.rotation.z = -b.angle;
         }
       }
     }
@@ -1200,9 +1273,111 @@
     return rawRoutes.map((r) => buildSmoothedRightLaneRoute(r.name, r.pts, LANE_OFFSET, CORNER_R));
   }
 
+  function buildExternalGateRoutes() {
+    const rawExternal = [
+      {
+        name: '东疏港进出港环线 (快速路东 ↔ 智慧卡口 ↔ 东堆场)',
+        r: 7.5,
+        pts: [
+          [480, 395],
+          [49.5, 395],
+          [49.5, 201],
+          [49.5, 184.55],
+          [157.55, 184.55],
+          [157.55, 95.45],
+          [42.45, 95.45],
+          [42.45, 186],
+          [40.5, 195],
+          [40.5, 201],
+          [40.5, 405],
+          [480, 405],
+          [520, 405],
+          [520, 395],
+        ],
+      },
+      {
+        name: '西疏港进出港环线 (快速路西 ↔ 智慧卡口 ↔ 中西堆场)',
+        r: 7.5,
+        pts: [
+          [-480, 405],
+          [49.5, 405],
+          [49.5, 201],
+          [49.5, 179.45],
+          [-52.45, 179.45],
+          [-52.45, 100.55],
+          [42.45, 100.55],
+          [42.45, 186],
+          [40.5, 195],
+          [40.5, 201],
+          [40.5, 395],
+          [-480, 395],
+          [-520, 395],
+          [-520, 405],
+        ],
+      },
+    ];
+    return rawExternal.map((e) => smoothPolygonRoute(e.name, e.pts, e.r));
+  }
+
+  function smoothPolygonRoute(name, corners, cornerRadius) {
+    const n = corners.length;
+    // 用二次贝塞尔圆弧倒角替换每个转角
+    const polyPts = [];
+    const arcSubdiv = 10;
+    for (let i = 0; i < n; i++) {
+      const pPrev = corners[(i - 1 + n) % n];
+      const pCurr = corners[i];
+      const pNext = corners[(i + 1) % n];
+
+      const vInX = pCurr[0] - pPrev[0];
+      const vInZ = pCurr[1] - pPrev[1];
+      const lenIn = Math.hypot(vInX, vInZ);
+
+      const vOutX = pNext[0] - pCurr[0];
+      const vOutZ = pNext[1] - pCurr[1];
+      const lenOut = Math.hypot(vOutX, vOutZ);
+
+      const r = Math.min(cornerRadius, lenIn * 0.35, lenOut * 0.35);
+      const pStart = [pCurr[0] - (vInX / lenIn) * r, pCurr[1] - (vInZ / lenIn) * r];
+      const pEnd = [pCurr[0] + (vOutX / lenOut) * r, pCurr[1] + (vOutZ / lenOut) * r];
+
+      for (let k = 0; k <= arcSubdiv; k++) {
+        const t = k / arcSubdiv;
+        const mt = 1 - t;
+        polyPts.push([
+          mt * mt * pStart[0] + 2 * mt * t * pCurr[0] + t * t * pEnd[0],
+          mt * mt * pStart[1] + 2 * mt * t * pCurr[1] + t * t * pEnd[1],
+        ]);
+      }
+    }
+
+    // 构建累计弧长线段表
+    const segs = [];
+    let totalLength = 0;
+    for (let i = 0; i < polyPts.length; i++) {
+      const a = polyPts[i];
+      const b = polyPts[(i + 1) % polyPts.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 0.05) continue;
+      segs.push({
+        ax: a[0],
+        az: a[1],
+        bx: b[0],
+        bz: b[1],
+        tx: (b[0] - a[0]) / len,
+        tz: (b[1] - a[1]) / len,
+        len,
+        accStart: totalLength,
+      });
+      totalLength += len;
+    }
+
+    return { name, segs, totalLength };
+  }
+
   function buildSmoothedRightLaneRoute(name, pts, laneOffset, cornerRadius) {
     const n = pts.length;
-    // 1. 计算每条直道向右偏移后的射线交点作为新多边形角点
+    // 计算每条直道向右偏移后的射线交点作为新多边形角点
     const offsetCorners = [];
     for (let i = 0; i < n; i++) {
       const pPrev = pts[(i - 1 + n) % n];
@@ -1240,58 +1415,7 @@
       }
     }
 
-    // 2. 用二次贝塞尔圆弧倒角替换每个 90° 转角
-    const polyPts = [];
-    const arcSubdiv = 10;
-    for (let i = 0; i < n; i++) {
-      const pPrev = offsetCorners[(i - 1 + n) % n];
-      const pCurr = offsetCorners[i];
-      const pNext = offsetCorners[(i + 1) % n];
-
-      const vInX = pCurr[0] - pPrev[0];
-      const vInZ = pCurr[1] - pPrev[1];
-      const lenIn = Math.hypot(vInX, vInZ);
-
-      const vOutX = pNext[0] - pCurr[0];
-      const vOutZ = pNext[1] - pCurr[1];
-      const lenOut = Math.hypot(vOutX, vOutZ);
-
-      const r = Math.min(cornerRadius, lenIn * 0.35, lenOut * 0.35);
-      const pStart = [pCurr[0] - (vInX / lenIn) * r, pCurr[1] - (vInZ / lenIn) * r];
-      const pEnd = [pCurr[0] + (vOutX / lenOut) * r, pCurr[1] + (vOutZ / lenOut) * r];
-
-      for (let k = 0; k <= arcSubdiv; k++) {
-        const t = k / arcSubdiv;
-        const mt = 1 - t;
-        polyPts.push([
-          mt * mt * pStart[0] + 2 * mt * t * pCurr[0] + t * t * pEnd[0],
-          mt * mt * pStart[1] + 2 * mt * t * pCurr[1] + t * t * pEnd[1],
-        ]);
-      }
-    }
-
-    // 3. 构建累计弧长线段表
-    const segs = [];
-    let totalLength = 0;
-    for (let i = 0; i < polyPts.length; i++) {
-      const a = polyPts[i];
-      const b = polyPts[(i + 1) % polyPts.length];
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (len < 0.05) continue;
-      segs.push({
-        ax: a[0],
-        az: a[1],
-        bx: b[0],
-        bz: b[1],
-        tx: (b[0] - a[0]) / len,
-        tz: (b[1] - a[1]) / len,
-        len,
-        accStart: totalLength,
-      });
-      totalLength += len;
-    }
-
-    return { name, segs, totalLength };
+    return smoothPolygonRoute(name, offsetCorners, cornerRadius);
   }
 
   function sampleRouteByDistance(route, dist) {
@@ -1397,7 +1521,7 @@
   /**
    * 子步进防穿模车流调度：岸桥 & 交接场桥双端协同预约停靠 + TOS 智能配平 + 同向跟车 + 路口礼让
    */
-  function stepTruckTraffic(trucks, stepDt, CONFIG, stsList, transferRtgList, berths) {
+  function stepTruckTraffic(trucks, stepDt, CONFIG, stsList, transferRtgList, berths, roverState) {
     const pierZ = CONFIG.PIER.TRUCK_LANE_Z;
     const pierLaneZ = pierZ + 2.55; // -47.45
 
@@ -1438,9 +1562,9 @@
         }
       }
 
-      // 1) 在码头前沿东行车道上预约前方待车岸桥
+      // 1) 在码头前沿东行车道上预约前方待车岸桥（外集卡不参与岸桥/交接场桥队列，专心进出卡口与疏港转运）
       const kp = tr.pts.kingpin;
-      const onPierEastLane = Math.abs(kp.z - pierLaneZ) < 0.55 && tr.pts.tx > 0.92;
+      const onPierEastLane = !tr.isExternalGate && Math.abs(kp.z - pierLaneZ) < 0.55 && tr.pts.tx > 0.92;
       if (onPierEastLane) {
         tr.passedPier = true;
       }
@@ -1473,7 +1597,7 @@
       }
 
       // 2) 在堆场南行干道上根据泊位任务需求动态决定是否进交接场桥 (R301-R303) 切换重/空状态
-      const onSouthboundLane = tr.pts.tz > 0.92 && kp.z >= 25.0 && kp.z <= 80.0;
+      const onSouthboundLane = !tr.isExternalGate && tr.pts.tz > 0.92 && kp.z >= 25.0 && kp.z <= 80.0;
       if (!onSouthboundLane && tr.assignedYardCrane && !tr.parkedAtYardCrane) {
         if (tr.assignedYardCrane.state.assignedTruck === tr) {
           tr.assignedYardCrane.state.assignedTruck = null;
@@ -1512,6 +1636,24 @@
 
       let targetSpeed = tr.maxSpeed;
       let yielding = false;
+      let emergencyRoverStop = false;
+
+      // 外集卡在智慧卡口称重与车牌识别区平滑减速，并在远端幕外调头换装重/空箱
+      if (tr.isExternalGate) {
+        if (kp.z >= 190.0 && kp.z <= 208.0) {
+          targetSpeed = Math.min(targetSpeed, 4.2);
+        }
+        if (Math.abs(kp.x) > 505) {
+          if (!tr.inTurnaround) {
+            tr.inTurnaround = true;
+            const nextLoaded = tr.yardCycles % 3 !== 2;
+            tr.setLoaded(nextLoaded, tr.liveryIdx + 1);
+            tr.yardCycles++;
+          }
+        } else {
+          tr.inTurnaround = false;
+        }
+      }
 
       // 若已预约岸桥，逼近目标停车点时平滑减速停稳
       if (tr.assignedCrane && tr.targetStopX !== null) {
@@ -1531,7 +1673,10 @@
             tr.yielding = false;
             continue;
           } else if (dxToStop < 18.0 && dxToStop > 0) {
-            const approachCap = Math.max(1.8, tr.maxSpeed * (dxToStop / 18.0));
+            // 制动曲线 v=√(2·a·d)，a 取常规减速度 3.5 m/s²，按下一步的位置取值：
+            // 离散跟踪若按当前位置取值，车速会被 3.5·dt 的减速下限拖在曲线后面，
+            // 到停车点时还剩 1 m/s 左右，到位那一步的瞬时减速度仍有 25–40 m/s²
+            const approachCap = Math.sqrt(2 * 3.5 * (dxToStop - tr.speed * stepDt));
             if (approachCap < targetSpeed) targetSpeed = approachCap;
           } else if (dxToStop < -1.2) {
             if (tr.assignedCrane.state.assignedTruck === tr) {
@@ -1555,7 +1700,8 @@
           tr.yielding = false;
           continue;
         } else if (dzToStop < 18.0 && dzToStop > 0) {
-          const approachCap = Math.max(1.8, tr.maxSpeed * (dzToStop / 18.0));
+          // 同上：按 3.5 m/s² 制动曲线减速到停车点
+          const approachCap = Math.sqrt(2 * 3.5 * (dzToStop - tr.speed * stepDt));
           if (approachCap < targetSpeed) targetSpeed = approachCap;
         } else if (dzToStop < -1.2) {
           if (tr.assignedYardCrane.state.assignedTruck === tr) {
@@ -1680,10 +1826,60 @@
         }
       }
 
+      // 机器狗防穿模避让：车道内或正主动抢道横穿时提前减速/急停；已停在路边礼让的机器狗不触发路口死锁
+      if (roverState && Number.isFinite(roverState.x) && Number.isFinite(roverState.z)) {
+        const rvx = roverState.x - fx;
+        const rvz = roverState.z - fz;
+        const rFwd = rvx * tx + rvz * tz;
+        const signedLat = rvx * rx + rvz * rz;
+        const rLat = Math.abs(signedLat);
+        const rVx = roverState.vx || 0;
+        const rVz = roverState.vz || 0;
+        const roverSpeed = Math.hypot(rVx, rVz);
+        const latSign = signedLat >= 0 ? 1 : -1;
+        const intoLane = -latSign * (rVx * rx + rVz * rz);
+        const probe4 = sampleRouteByDistance(tr.route, tr.dist + 4.5);
+        let minRoverFwd = 999;
+
+        if (rLat < 2.55) {
+          if (rFwd > 0.2 && rFwd < 24.0 && !(rLat > 2.15 && intoLane < -0.5)) {
+            minRoverFwd = Math.min(minRoverFwd, rFwd);
+          }
+        } else if (rLat < 3.8 && roverSpeed > 0.8 && intoLane > 0.4) {
+          if (rFwd > 2.0 && rFwd < 24.0) minRoverFwd = Math.min(minRoverFwd, rFwd);
+        }
+
+        const rProbes = [
+          { p: probe4, r: 3.7, d: 4.5 },
+          { p: probe10, r: 3.7, d: 10.0 },
+          { p: probe16, r: 3.6, d: 16.0 },
+        ];
+        for (let q = 0; q < rProbes.length; q++) {
+          const pr = rProbes[q];
+          const dProbe = Math.hypot(roverState.x - pr.p.x, roverState.z - pr.p.z);
+          if (dProbe < 2.55 || (dProbe < pr.r && roverSpeed > 0.8)) {
+            if (pr.d < minRoverFwd) minRoverFwd = pr.d;
+          }
+        }
+        if (minRoverFwd <= 8.0) {
+          targetSpeed = 0;
+          yielding = true;
+          emergencyRoverStop = true;
+        } else if (minRoverFwd < 24.0) {
+          const rRatio = (minRoverFwd - 8.0) / (24.0 - 8.0);
+          const rCap = tr.maxSpeed * rRatio;
+          if (rCap < targetSpeed) {
+            targetSpeed = Math.max(0, rCap);
+            yielding = true;
+          }
+        }
+      }
+
       tr.yielding = yielding;
-      // 轮胎-沥青路面峰值附着系数约 0.8，干燥平路极限减速度 ≈ 7.8 m/s²
+      // 轮胎-沥青路面峰值附着系数约 0.8，干燥平路极限减速度 ≈ 7.8 m/s²；遇机器狗避让提高应急制动力
       if (targetSpeed === 0) {
-        tr.speed = Math.max(0, tr.speed - 7.5 * stepDt);
+        const decel = emergencyRoverStop ? 14.0 : 7.5;
+        tr.speed = Math.max(0, tr.speed - decel * stepDt);
       } else if (tr.speed > targetSpeed) {
         tr.speed = Math.max(targetSpeed, tr.speed - 3.5 * stepDt);
       } else {
@@ -3215,7 +3411,7 @@
       uniforms: surfaceUniforms,
       transparent: true,
       depthWrite: false,
-      side: THREE.FrontSide,
+      side: THREE.DoubleSide,
       fog: true,
       polygonOffset: true,
       polygonOffsetFactor: -2,
@@ -3247,21 +3443,27 @@
           float along = clamp(vUv.x, 0.0, 1.0);
           float outDist = clamp(vUv.y, 0.0, 1.0);
 
-          vec2 uv1 = vec2(along * 6.5 - uTime * 1.45 + vPhase, outDist * 1.4 + 0.15);
-          vec2 uv2 = vec2(along * 11.0 - uTime * 2.1 - vPhase * 0.6, outDist * 2.1);
+          vec2 uv1 = vec2(along * 6.5 - uTime * 1.75 + vPhase, outDist * 1.45 + 0.15);
+          vec2 uv2 = vec2(along * 11.5 - uTime * 2.45 - vPhase * 0.6, outDist * 2.2);
           vec3 f1 = texture2D(uFoamMap, uv1).rgb;
           vec3 f2 = texture2D(uFoamMap, uv2).rgb;
 
-          float bowFade = smoothstep(0.0, 0.09, along);
-          float sternFade = 1.0 - smoothstep(0.84, 1.0, along);
-          float widthWobble = outDist + (f1.b - 0.5) * 0.28;
-          float radialFade = (1.0 - smoothstep(0.08, 0.88, widthWobble)) * (1.0 - smoothstep(0.75, 0.98, outDist));
-          float foamTex = smoothstep(0.20, 0.76, f1.r * 0.60 + f2.g * 0.52);
+          float bowFade = smoothstep(0.0, 0.07, along);
+          float sternFade = 1.0 - smoothstep(0.86, 1.0, along);
+          float foamTex = smoothstep(0.18, 0.75, f1.r * 0.60 + f2.g * 0.52);
 
-          float alpha = bowFade * sternFade * radialFade * foamTex * uFoamOpacity * 0.88;
+          // 1. 紧贴船舷水线的剧烈碎白沫核心带
+          float hullEdge = (1.0 - smoothstep(0.04, 0.36, outDist + (f1.b - 0.5) * 0.14)) * (0.55 + 0.45 * foamTex);
+          // 2. 自船艏/船肩向外斜向扩散的开尔文侧浪波纹
+          float waveCrest = 0.5 + 0.5 * sin(along * 18.0 - outDist * 11.0 - uTime * 3.8 + f1.b * 3.2);
+          float shoulderBand = (1.0 - smoothstep(0.18, 0.94, outDist + (f2.b - 0.5) * 0.22)) * (1.0 - smoothstep(0.78, 0.98, outDist));
+          float sideRipple = shoulderBand * foamTex * (0.38 + 0.62 * waveCrest);
+
+          float combined = clamp(max(hullEdge, sideRipple * 0.92), 0.0, 1.0);
+          float alpha = bowFade * sternFade * combined * uFoamOpacity * 0.94;
           if (alpha < 0.008) discard;
 
-          vec3 col = mix(uFoamColor * vec3(0.86, 0.94, 0.98), uFoamColor, smoothstep(0.45, 0.90, foamTex));
+          vec3 col = mix(uFoamColor * vec3(0.84, 0.93, 0.98), uFoamColor, smoothstep(0.38, 0.88, max(hullEdge, waveCrest * foamTex)));
           gl_FragColor = vec4(col, alpha);
           #include <fog_fragment>
         }
@@ -3285,8 +3487,8 @@
     }
     if (wakeGroup.userData && wakeGroup.userData.sideFoamGroup) {
       const sf = wakeGroup.userData.sideFoamGroup;
-      sf.visible = sx > 0.12;
-      sf.scale.z = 0.65 + 0.35 * Math.min(1.0, sx);
+      sf.visible = sx > 0.10;
+      sf.scale.z = 1.0;
     }
   }
 
@@ -3397,7 +3599,7 @@
       const sfPos = [];
       const sfUv = [];
       const sfPhase = [];
-      const stripWidth = beam * 0.38;
+      const stripWidth = beam * 0.85;
 
       [-1, 1].forEach((side) => {
         for (let i = 0; i < segs; i++) {
@@ -3411,27 +3613,27 @@
 
           const in0 = Math.max(0.05, hullEdgeZ(sx0) - 0.14);
           const in1 = Math.max(0.05, hullEdgeZ(sx1) - 0.14);
-          const out0 = in0 + stripWidth * (0.38 + 0.62 * Math.sin(a0 * Math.PI * 0.72));
-          const out1 = in1 + stripWidth * (0.38 + 0.62 * Math.sin(a1 * Math.PI * 0.72));
+          const out0 = in0 + stripWidth * (0.35 + 0.65 * Math.pow(a0, 0.72));
+          const out1 = in1 + stripWidth * (0.35 + 0.65 * Math.pow(a1, 0.72));
 
           const zIn0 = side * in0;
           const zIn1 = side * in1;
           const zOut0 = side * out0;
           const zOut1 = side * out1;
 
-          // 保证正面朝 +Y（绕序根据左右舷区分）
+          // 严格保持正面法线朝 +Y（消除原实现背面剔除）
           if (side > 0) {
-            sfPos.push(
-              lx0, 0.0, zIn0, lx0, 0.0, zOut0, lx1, 0.0, zOut1,
-              lx0, 0.0, zIn0, lx1, 0.0, zOut1, lx1, 0.0, zIn1
-            );
-            sfUv.push(a0, 0, a0, 1, a1, 1, a0, 0, a1, 1, a1, 0);
-          } else {
             sfPos.push(
               lx0, 0.0, zIn0, lx1, 0.0, zOut1, lx0, 0.0, zOut0,
               lx0, 0.0, zIn0, lx1, 0.0, zIn1, lx1, 0.0, zOut1
             );
             sfUv.push(a0, 0, a1, 1, a0, 1, a0, 0, a1, 0, a1, 1);
+          } else {
+            sfPos.push(
+              lx0, 0.0, zIn0, lx0, 0.0, zOut0, lx1, 0.0, zOut1,
+              lx0, 0.0, zIn0, lx1, 0.0, zOut1, lx1, 0.0, zIn1
+            );
+            sfUv.push(a0, 0, a0, 1, a1, 1, a0, 0, a1, 1, a1, 0);
           }
           for (let k = 0; k < 6; k++) sfPhase.push(phase + (side > 0 ? 0.5 : 0.0));
         }
@@ -3444,6 +3646,45 @@
       const sideFoamMesh = new THREE.Mesh(sfGeo, wakeMats.sideFoamMat);
       sideFoamMesh.renderOrder = 2;
       sideFoamGroup.add(sideFoamMesh);
+
+      // 船艏破浪 + 左右两舷 3D 飞溅水花粒子
+      const sideCount = shipLen >= 60 ? 64 : 44;
+      const ssPos = new Float32Array(sideCount * 3);
+      const ssEmit = new Float32Array(sideCount * 4);
+      const ssSeed = new Float32Array(sideCount * 4);
+      for (let i = 0; i < sideCount; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        const a = 0.02 + nextRand() * 0.72; // 集中于船艏至中后段水线
+        const sx = hL * (0.98 - 1.90 * a);
+        const lx = sx + shipLen * 0.46;
+        const edgeZ = hullEdgeZ(sx);
+        const startZ = side * (edgeZ + 0.15 + nextRand() * 0.25);
+        const bowBoost = a < 0.25 ? 1.35 : 0.75;
+        const peakH = (0.45 + nextRand() * 0.75) * heightScale * bowBoost;
+        const trailLen = shipLen * (0.08 + nextRand() * 0.14);
+
+        ssPos[i * 3] = lx;
+        ssPos[i * 3 + 1] = 0.22;
+        ssPos[i * 3 + 2] = startZ;
+
+        ssEmit[i * 4] = lx;
+        ssEmit[i * 4 + 1] = startZ;
+        ssEmit[i * 4 + 2] = peakH;
+        ssEmit[i * 4 + 3] = trailLen;
+
+        ssSeed[i * 4] = nextRand();
+        ssSeed[i * 4 + 1] = 0.75 + nextRand() * 0.65;
+        ssSeed[i * 4 + 2] = side * (1.8 + nextRand() * 3.2) * widthScale;
+        ssSeed[i * 4 + 3] = 1.7 + nextRand() * 1.8;
+      }
+      const ssGeo = new THREE.BufferGeometry();
+      ssGeo.setAttribute('position', new THREE.BufferAttribute(ssPos, 3));
+      ssGeo.setAttribute('aEmit', new THREE.BufferAttribute(ssEmit, 4));
+      ssGeo.setAttribute('aSeed', new THREE.BufferAttribute(ssSeed, 4));
+      ssGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(shipLen * 0.46, 0.8, 0), shipLen * 0.72);
+      const sideSprayPoints = new THREE.Points(ssGeo, wakeMats.sprayMat);
+      sideSprayPoints.renderOrder = 3;
+      sideFoamGroup.add(sideSprayPoints);
     }
 
     return wakeGroup;

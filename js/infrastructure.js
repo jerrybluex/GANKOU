@@ -64,6 +64,7 @@
     buildMainYardApron(group, CONFIG, yardMat, pierMat, roadTex);
     const bulkUpdater = buildEastBulkTerminal(group, CONFIG, pierSideMat, pileMat, registry, concretePBR);
     buildPortBuildingsAndLights(group, CONFIG, Textures, registry);
+    buildHinterlandAndAccessRoad(group, CONFIG, Textures, pierSideMat, roadTex, registry);
 
     // 岸桥大车台车组脚下与引桥根部的接触暗部（消除"浮在地面上"的塑料感）
     CONFIG.STS_CRANES.forEach((c) => {
@@ -410,6 +411,7 @@
     });
 
     for (let tx = -205; tx <= 200; tx += 16) {
+      if (tx >= 14 && tx <= 76) continue;
       treePositions.push([tx, deckY, 211]);
     }
     for (let tz = 24; tz <= 195; tz += 18) {
@@ -571,6 +573,105 @@
         });
       });
     }
+
+    buildPedestrianWalkways(parent, deckY);
+  }
+
+  /**
+   * 港内非机动人行/巡检步道与斑马线（机器狗与巡检人员专用，沿车行道外侧布设，仅直角横穿马路）
+   */
+  function buildPedestrianWalkways(parent, deckY) {
+    const THREE = window.THREE;
+    const grp = new THREE.Group();
+    grp.name = 'PedestrianWalkways';
+    parent.add(grp);
+
+    const walkMat = new THREE.MeshStandardMaterial({ color: 0x3b6352, roughness: 0.88, metalness: 0.04 });
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+    const WALK_Y = deckY + 0.038;
+    const STRIPE_Y = deckY + 0.042;
+
+    function addFlat(w, d, x, y, z, mat) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      grp.add(m);
+    }
+
+    // 水平或竖直步道段：绿色防滑面 + 两侧白色边线
+    function addWalkwaySeg(x1, z1, x2, z2, width = 2.2) {
+      const horizontal = Math.abs(z2 - z1) < 1e-3;
+      const len = horizontal ? Math.abs(x2 - x1) : Math.abs(z2 - z1);
+      if (len < 0.2) return;
+      const cx = (x1 + x2) * 0.5;
+      const cz = (z1 + z2) * 0.5;
+      if (horizontal) {
+        addFlat(len, width, cx, WALK_Y, cz, walkMat);
+        addFlat(len, 0.12, cx, STRIPE_Y, cz - width * 0.5 + 0.06, stripeMat);
+        addFlat(len, 0.12, cx, STRIPE_Y, cz + width * 0.5 - 0.06, stripeMat);
+      } else {
+        addFlat(width, len, cx, WALK_Y, cz, walkMat);
+        addFlat(0.12, len, cx - width * 0.5 + 0.06, STRIPE_Y, cz, stripeMat);
+        addFlat(0.12, len, cx + width * 0.5 - 0.06, STRIPE_Y, cz, stripeMat);
+      }
+    }
+
+    // 斑马线：walkAlongX=true 表示步道东西向横穿南北向车道（条纹沿 Z 向、沿 X 排列）
+    function addZebraCrossing(cx, cz, span, barLen, walkAlongX) {
+      const n = Math.max(1, Math.floor(span / 1.2));
+      const start = -((n - 1) * 1.2) * 0.5;
+      for (let i = 0; i < n; i++) {
+        const off = start + i * 1.2;
+        if (walkAlongX) addFlat(0.55, barLen, cx + off, STRIPE_Y, cz, stripeMat);
+        else addFlat(barLen, 0.55, cx, STRIPE_Y, cz + off, stripeMat);
+      }
+    }
+
+    const ROAD_XS = [-155, -55, 45, 155];
+    // 南侧路缘步道 Z=174.4 与中部路缘步道 Z=106.4（分段避开 4 条南北向车道）
+    [174.4, 106.4].forEach((wz) => {
+      const segs = [[-165.6, -161.2], [-148.8, -61.2], [-48.8, 38.8], [51.2, 148.8], [161.2, 242.0]];
+      segs.forEach(([a, b]) => addWalkwaySeg(a, wz, b, wz));
+      ROAD_XS.forEach((rx) => addZebraCrossing(rx, wz, 11.4, 3.0, true));
+    });
+
+    // 西 T1 路缘步道 X=-164.5
+    addWalkwaySeg(-164.5, 54.0, -164.5, 91.8);
+    addWalkwaySeg(-164.5, 104.2, -164.5, 175.5);
+    addZebraCrossing(-164.5, 98, 11.4, 3.0, false);
+    // 横穿 T1 抵达 YD-01 / YD-04 路侧坪
+    [55.2, 134.8].forEach((wz) => {
+      addWalkwaySeg(-163.4, wz, -161.2, wz);
+      addZebraCrossing(-155, wz, 11.4, 3.0, true);
+      addWalkwaySeg(-148.8, wz, -145.6, wz);
+    });
+
+    // 西 T2 路缘步道 X=-63.5
+    addWalkwaySeg(-63.5, 105.3, -63.5, 175.5);
+
+    // 东 T3 路缘步道 X=53.8
+    addWalkwaySeg(53.8, 54.0, 53.8, 91.8);
+    addWalkwaySeg(53.8, 104.2, 53.8, 175.5);
+    addZebraCrossing(53.8, 98, 11.4, 3.0, false);
+
+    // 变电所周边环形步道（待命区 → 南侧 → 东侧 → 闸口西坪，全程不上车道）
+    addWalkwaySeg(-17.5, 206.0, -17.5, 212.6);
+    addWalkwaySeg(-18.6, 211.5, 17.1, 211.5);
+    addWalkwaySeg(16.0, 194.4, 16.0, 212.6);
+    addWalkwaySeg(14.9, 195.5, 21.6, 195.5);
+
+    // 待命区北向连接南侧步道（直角横穿 Z=182 横路）
+    addWalkwaySeg(-17.5, 188.2, -17.5, 206.0);
+    addZebraCrossing(-17.5, 182, 11.4, 3.0, false);
+
+    // 闸口东侧坪连接（直角横穿 Z=182 横路）
+    addWalkwaySeg(70.0, 188.2, 70.0, 201.5);
+    addZebraCrossing(70.0, 182, 11.4, 3.0, false);
+
+    // 东区步道 X=242（连接泵房与廊道坪）
+    addWalkwaySeg(242.0, 105.3, 242.0, 200.6);
+    addWalkwaySeg(240.9, 199.5, 262.0, 199.5);
   }
 
   function buildEastBulkTerminal(parent, CONFIG, sideMat, pileMat, registry, concretePBR) {
@@ -993,9 +1094,37 @@
     }
 
     const eastLand = new THREE.Mesh(new THREE.BoxGeometry(118, 7.4, 204), sideMat);
-    eastLand.position.set(270, deckY - 3.7, 114);
+    eastLand.position.set(270, deckY - 3.7 - 0.02, 114);
     eastLand.receiveShadow = true;
     parent.add(eastLand);
+
+    // 东区陆域顶面改用与主堆场一致的风化混凝土 PBR + 低频顶点色（X ∈ [212, 329] 无缝衔接主堆场）
+    const eastLandMat = makeSurfaceMaterial(THREE, concretePBR, {
+      repeat: [117 / M, 204 / M],
+      color: 0xaeafab,
+      roughness: 0.94,
+      normalScale: 0.9,
+      vertexColors: true,
+    });
+    const eastTopGeo = new THREE.PlaneGeometry(117, 204, 24, 32);
+    const eastPos = eastTopGeo.attributes.position;
+    const eastColors = new Float32Array(eastPos.count * 3);
+    for (let i = 0; i < eastPos.count; i++) {
+      const vx = eastPos.getX(i);
+      const vz = eastPos.getY(i);
+      const t = 0.5 + 0.5 * Math.sin(vx * 0.031 + Math.cos(vz * 0.017) * 2.1);
+      const u = 0.5 + 0.5 * Math.sin(vz * 0.009 - vx * 0.006);
+      const shade = 0.9 + 0.07 * t + 0.05 * u;
+      eastColors[i * 3] = shade * 1.01;
+      eastColors[i * 3 + 1] = shade;
+      eastColors[i * 3 + 2] = shade * 0.96;
+    }
+    eastTopGeo.setAttribute('color', new THREE.BufferAttribute(eastColors, 3));
+    const eastLandTop = new THREE.Mesh(eastTopGeo, eastLandMat);
+    eastLandTop.rotation.x = -Math.PI / 2;
+    eastLandTop.position.set(270.5, deckY, 114);
+    eastLandTop.receiveShadow = true;
+    parent.add(eastLandTop);
 
     const siloBodyMat = new THREE.MeshStandardMaterial({ color: 0xe3e8ee, roughness: 0.48, metalness: 0.2 });
     const siloTopMat = new THREE.MeshStandardMaterial({ color: 0x2f6396, roughness: 0.45, metalness: 0.25 });
@@ -1025,24 +1154,316 @@
     conveyor.castShadow = true;
     parent.add(conveyor);
 
-    const shedMat = new THREE.MeshStandardMaterial({
-      color: 0xd5dce3,
-      roughness: 0.58,
-      emissive: 0xffd79b,
-      emissiveIntensity: 0,
-    });
-    if (registry) {
-      registry.nightEmissives.push({ mat: shedMat, dayIntensity: 0, nightIntensity: 0.18 });
+    function makeSafeShedTex(w, h, drawFn, repeatX = 1, repeatY = 1) {
+      if (typeof document === 'undefined' || !document.createElement) return null;
+      const canvas = document.createElement('canvas');
+      if (!canvas || typeof canvas.getContext !== 'function') return null;
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return null;
+      drawFn(ctx, w, h);
+      const tex = new THREE.CanvasTexture(canvas);
+      if (repeatX !== 1 || repeatY !== 1) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
     }
-    const shed1 = new THREE.Mesh(new THREE.BoxGeometry(42, 12, 54), shedMat);
-    shed1.position.set(284, deckY + 6, 134);
-    shed1.castShadow = true;
-    shed1.receiveShadow = true;
-    parent.add(shed1);
 
-    const shedRoof = new THREE.Mesh(new THREE.BoxGeometry(43.2, 1.4, 55.2), siloTopMat);
-    shedRoof.position.set(284, deckY + 12.6, 134);
-    parent.add(shedRoof);
+    function buildEastBulkWarehouse() {
+      const shedGrp = new THREE.Group();
+      shedGrp.name = 'EastBulkWarehouse';
+      shedGrp.position.set(284, deckY, 134);
+      parent.add(shedGrp);
+
+      function addShedBox(w, h, d, x, y, z, mat, cast = true) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        m.position.set(x, y, z);
+        m.castShadow = cast;
+        m.receiveShadow = true;
+        shedGrp.add(m);
+        return m;
+      }
+
+      // 1. 程序化工业纹理（无 2D 上下文时自动降级为纯色材质）
+      const shedCladTex = makeSafeShedTex(256, 256, (ctx, w, h) => {
+        ctx.fillStyle = '#dce4ec';
+        ctx.fillRect(0, 0, w, h);
+        for (let x = 0; x < w; x += 16) {
+          ctx.fillStyle = '#eef3f8';
+          ctx.fillRect(x, 0, 5, h);
+          ctx.fillStyle = '#b9c4d1';
+          ctx.fillRect(x + 8, 0, 4, h);
+        }
+        ctx.fillStyle = 'rgba(72, 86, 102, 0.24)';
+        ctx.fillRect(0, 126, w, 3);
+        ctx.fillRect(0, 248, w, 8);
+      }, 8, 1);
+
+      const shutterTex = makeSafeShedTex(128, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#4f5a66';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 0; y < h - 14; y += 8) {
+          ctx.fillStyle = '#626f7d';
+          ctx.fillRect(0, y, w, 4);
+          ctx.fillStyle = '#333b44';
+          ctx.fillRect(0, y + 4, w, 2);
+        }
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(0, h - 12, w, 12);
+        ctx.fillStyle = '#1b1f24';
+        for (let x = -16; x < w + 16; x += 24) {
+          ctx.beginPath();
+          ctx.moveTo(x, h);
+          ctx.lineTo(x + 10, h);
+          ctx.lineTo(x + 18, h - 12);
+          ctx.lineTo(x + 8, h - 12);
+          ctx.closePath();
+          ctx.fill();
+        }
+      });
+
+      const shedSignTex = makeSafeShedTex(1024, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#1e4f82';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#eab308';
+        ctx.fillRect(0, 8, w, 6);
+        ctx.fillStyle = '#113459';
+        ctx.fillRect(0, h - 12, w, 12);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 38px "Microsoft YaHei", "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1# 封闭散货环保库   |   BULK CARGO WAREHOUSE', w * 0.5, 64);
+      });
+
+      const shedLouverTex = makeSafeShedTex(128, 128, (ctx, w, h) => {
+        ctx.fillStyle = '#313a45';
+        ctx.fillRect(0, 0, w, h);
+        for (let y = 8; y < h - 6; y += 12) {
+          ctx.fillStyle = '#1a2028';
+          ctx.fillRect(6, y, w - 12, 5);
+          ctx.fillStyle = '#627080';
+          ctx.fillRect(6, y + 5, w - 12, 3);
+        }
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(2, 2, w - 4, h - 4);
+      });
+
+      const dadoMat = new THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 0.9, metalness: 0.04 });
+      const shedCladMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        map: shedCladTex || null,
+        roughness: 0.52,
+        metalness: 0.22,
+      });
+      const shedGableMat = new THREE.MeshStandardMaterial({ color: 0xd9e1ea, roughness: 0.54, metalness: 0.2 });
+      const shedRoofMat = new THREE.MeshStandardMaterial({ color: 0x55687c, roughness: 0.44, metalness: 0.34 });
+      const shedSteelMat = new THREE.MeshStandardMaterial({ color: 0x34404d, roughness: 0.42, metalness: 0.68 });
+      const shedBlueMat = new THREE.MeshStandardMaterial({ color: 0x24598c, roughness: 0.44, metalness: 0.24 });
+      const shedSignMat = new THREE.MeshStandardMaterial({
+        color: shedSignTex ? 0xffffff : 0x24598c,
+        map: shedSignTex || null,
+        roughness: 0.42,
+        metalness: 0.22,
+      });
+      const shutterMat = new THREE.MeshStandardMaterial({
+        color: shutterTex ? 0xffffff : 0x525d69,
+        map: shutterTex || null,
+        roughness: 0.48,
+        metalness: 0.45,
+      });
+      const shedLouverMat = new THREE.MeshStandardMaterial({
+        color: shedLouverTex ? 0xffffff : 0x3b444f,
+        map: shedLouverTex || null,
+        roughness: 0.55,
+        metalness: 0.45,
+      });
+      const shedYellowMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.42, metalness: 0.18 });
+      const skylightMat = new THREE.MeshStandardMaterial({
+        color: 0x9ab8d0,
+        roughness: 0.3,
+        metalness: 0.15,
+        emissive: 0xffd79b,
+        emissiveIntensity: 0.0,
+      });
+      const shedGlassMat = new THREE.MeshStandardMaterial({
+        color: 0x20466b,
+        roughness: 0.14,
+        metalness: 0.8,
+        emissive: 0xffd796,
+        emissiveIntensity: 0.0,
+      });
+      const dockLightMat = new THREE.MeshStandardMaterial({
+        color: 0xfff3d4,
+        emissive: 0xffdf9a,
+        emissiveIntensity: 0.25,
+        roughness: 0.25,
+      });
+      if (registry && Array.isArray(registry.nightEmissives)) {
+        registry.nightEmissives.push(
+          { mat: shedGlassMat, dayIntensity: 0.0, nightIntensity: 0.72 },
+          { mat: skylightMat, dayIntensity: 0.0, nightIntensity: 0.25 },
+          { mat: dockLightMat, dayIntensity: 0.25, nightIntensity: 1.6 }
+        );
+      }
+
+      // 2. 下部钢筋混凝土防撞挡料墙 (y=0..2.8m) + 附墙柱墩 + 西侧装车地面引导标线
+      addShedBox(42.3, 2.8, 54.3, 0, 1.4, 0, dadoMat);
+      addShedBox(42.6, 0.22, 54.6, 0, 2.85, 0, shedSteelMat, false);
+
+      const gridZ = [-27, -18, -9, 0, 9, 18, 27];
+      gridZ.forEach((gz) => {
+        // 东侧全 7 跨柱墩与钢柱；西侧避让 Z=0 中门，用 ±3.5 门柱代替
+        addShedBox(0.55, 2.85, 0.75, 21.15, 1.425, gz, dadoMat, false);
+        addShedBox(0.45, 8.85, 0.55, 21.12, 7.2, gz, shedSteelMat);
+        addShedBox(0.16, 11.4, 0.16, 21.38, 5.7, gz + 0.42, shedSteelMat, false); // 雨水管
+
+        if (gz !== 0) {
+          addShedBox(0.55, 2.85, 0.75, -21.15, 1.425, gz, dadoMat, false);
+          addShedBox(0.45, 8.85, 0.55, -21.12, 7.2, gz, shedSteelMat);
+          addShedBox(0.16, 11.4, 0.16, -21.38, 5.7, gz - 0.42, shedSteelMat, false);
+        }
+      });
+      [-3.5, 3.5].forEach((mz) => {
+        addShedBox(0.5, 2.85, 0.65, -21.15, 1.425, mz, dadoMat, false);
+        addShedBox(0.42, 8.85, 0.5, -21.12, 7.2, mz, shedSteelMat);
+      });
+
+      // 3. 上部压型彩钢墙体 (y=2.8..11.6m) + 高窗采光带 + 檐口蓝腰带与西立面大牌
+      addShedBox(42.0, 8.8, 54.0, 0, 7.2, 0, shedCladMat);
+      addShedBox(42.6, 1.0, 54.6, 0, 11.1, 0, shedBlueMat, false);
+      // 西立面面向主堆场与廊道的标识长牌 (X=-21.34)
+      addShedBox(0.14, 1.04, 34.0, -21.34, 11.1, 0, shedSignMat, false);
+
+      // 东西两侧 & 南山墙高窗采光带 (y=8.4..10.1m)
+      [-21.05, 21.05].forEach((wx) => {
+        addShedBox(0.18, 1.65, 50.4, wx, 9.25, 0, shedGlassMat, false);
+        addShedBox(0.26, 0.14, 51.0, wx, 8.4, 0, shedSteelMat, false);
+        addShedBox(0.26, 0.14, 51.0, wx, 10.1, 0, shedSteelMat, false);
+      });
+      addShedBox(36.0, 1.65, 0.18, 0, 9.25, 27.05, shedGlassMat, false);
+      addShedBox(36.6, 0.14, 0.26, 0, 8.4, 27.05, shedSteelMat, false);
+      addShedBox(36.6, 0.14, 0.26, 0, 10.1, 27.05, shedSteelMat, false);
+
+      // 南北山墙工业排风百叶（北墙 X=-12/+1 避让 X=+16 南斜栈桥）
+      [-12, 1].forEach((bx) => {
+        addShedBox(4.8, 2.2, 0.24, bx, 6.7, -27.06, shedLouverMat, false);
+      });
+      [-11, 11].forEach((bx) => {
+        addShedBox(4.8, 2.2, 0.24, bx, 6.7, 27.06, shedLouverMat, false);
+      });
+
+      // 4. 西立面 3 座散货装车卷帘门 + 悬挑雨棚 + 防撞柱 + 地面车位框线 (X=-21)
+      [-13.5, 0, 13.5].forEach((dz) => {
+        // 深钢门套 + 卷帘门扇
+        addShedBox(0.36, 5.65, 6.5, -21.16, 2.825, dz, shedSteelMat, false);
+        addShedBox(0.24, 5.4, 6.0, -21.2, 2.7, dz, shutterMat, false);
+        // 门楣悬挑雨棚 + 斜拉钢拉杆
+        const canopy = addShedBox(2.6, 0.18, 6.8, -22.5, 5.72, dz, shedBlueMat);
+        canopy.rotation.z = 0.12;
+        [-2.8, 2.8].forEach((rodZ) => {
+          const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.9, 6), shedSteelMat);
+          rod.position.set(-22.2, 6.65, dz + rodZ);
+          rod.rotation.z = -0.78;
+          shedGrp.add(rod);
+        });
+        // 防爆投光灯 + 两侧安全黄防撞柱
+        addShedBox(0.28, 0.22, 1.1, -21.4, 6.08, dz, dockLightMat, false);
+        [-3.45, 3.45].forEach((bz) => {
+          const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1.35, 10), shedYellowMat);
+          bollard.position.set(-21.9, 0.675, dz + bz);
+          shedGrp.add(bollard);
+        });
+        // 门前西侧地坪黄色装车停靠标线 (X ∈ [-28, -22])
+        [-3.1, 3.1].forEach((lz) => {
+          addShedBox(6.2, 0.03, 0.18, -24.8, 0.02, dz + lz, shedYellowMat, false);
+        });
+        addShedBox(0.18, 0.03, 6.38, -27.8, 0.02, dz, shedYellowMat, false);
+      });
+
+      // 西北角人员检修安全门与抑尘控制箱
+      addShedBox(0.24, 2.5, 1.5, -21.22, 1.25, -22.5, shedYellowMat, false);
+      addShedBox(1.1, 0.1, 2.0, -21.75, 2.65, -22.5, shedBlueMat, false).rotation.z = 0.16;
+      addShedBox(0.55, 1.6, 1.1, -21.45, 0.8, -20.2, dadoMat);
+
+      // 5. 双坡大跨度钢屋面 + 三角山墙 + 通长屋脊通风气楼
+      const roofAngle = Math.atan2(5.2, 21.8);
+      [-1, 1].forEach((side) => {
+        const slope = new THREE.Group();
+        slope.position.set(side * 10.9, 14.2, 0);
+        slope.rotation.z = -side * roofAngle;
+        shedGrp.add(slope);
+
+        const slab = new THREE.Mesh(new THREE.BoxGeometry(22.7, 0.24, 55.4), shedRoofMat);
+        slab.castShadow = true;
+        slab.receiveShadow = true;
+        slope.add(slab);
+
+        gridZ.forEach((gz) => {
+          const seam = new THREE.Mesh(new THREE.BoxGeometry(22.7, 0.18, 0.12), shedSteelMat);
+          seam.position.set(0, 0.16, gz);
+          slope.add(seam);
+        });
+        [-13.5, 13.5].forEach((lz) => {
+          const sky = new THREE.Mesh(new THREE.BoxGeometry(11.5, 0.06, 2.4), skylightMat);
+          sky.position.set(0, 0.13, lz);
+          slope.add(sky);
+        });
+      });
+
+      // 南北三角山墙封板 (ExtrudeGeometry)
+      const gableShape = new THREE.Shape();
+      gableShape.moveTo(-21.1, 11.55);
+      gableShape.lineTo(21.1, 11.55);
+      gableShape.lineTo(0, 16.8);
+      gableShape.closePath();
+      const gableGeo = new THREE.ExtrudeGeometry(gableShape, { depth: 0.42, bevelEnabled: false });
+      gableGeo.translate(0, 0, -0.21);
+      [-26.8, 26.8].forEach((gz) => {
+        const gMesh = new THREE.Mesh(gableGeo, shedGableMat);
+        gMesh.position.set(0, 0, gz);
+        gMesh.castShadow = true;
+        gMesh.receiveShadow = true;
+        shedGrp.add(gMesh);
+      });
+
+      // 通长屋脊通风气楼 (Z ∈ [-21, +21], 宽 4.6m, y=16.7..18.6m)
+      addShedBox(4.8, 0.26, 42.6, 0, 16.82, 0, shedSteelMat, false);
+      [-2.15, 2.15].forEach((lx) => {
+        addShedBox(0.24, 1.65, 42.0, lx, 17.7, 0, shedLouverMat);
+      });
+      [-21.0, 21.0].forEach((ez) => {
+        addShedBox(4.6, 1.65, 0.24, 0, 17.7, ez, shedBlueMat, false);
+      });
+      [-1.25, 1.25].forEach((cx) => {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.2, 43.0), shedRoofMat);
+        cap.position.set(cx, 18.72, 0);
+        cap.rotation.z = cx < 0 ? 0.22 : -0.22;
+        cap.castShadow = true;
+        shedGrp.add(cap);
+      });
+      [-15, -5, 5, 15].forEach((vz) => {
+        const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.7, 10), shedSteelMat);
+        vent.position.set(0, 19.25, vz);
+        shedGrp.add(vent);
+      });
+
+      // 东南角屋顶检修垂直护笼爬梯
+      [-0.25, 0.25].forEach((lz) => {
+        addShedBox(0.08, 11.4, 0.08, 21.35, 5.8, 24.5 + lz, shedYellowMat, false);
+      });
+      const cage = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 8.6, 8), shedYellowMat);
+      cage.position.set(21.45, 7.2, 24.5);
+      shedGrp.add(cage);
+    }
+
+    buildEastBulkWarehouse();
 
     return updateBulkCranes;
   }
@@ -1270,6 +1691,299 @@
         nightLightGroup.add(pl);
         registry.nightLights.push(pl);
       }
+    });
+  }
+
+  /**
+   * 长江南岸后方陆域、港区围栏、港前卡口广场、四车道疏港大道与东西疏港快速路
+   */
+  function buildHinterlandAndAccessRoad(parent, CONFIG, Textures, sideMat, _roadTex, registry) {
+    const THREE = window.THREE;
+    const deckY = CONFIG.DECK_Y;
+
+    const grp = new THREE.Group();
+    grp.name = 'SouthHinterlandAndRoad';
+    parent.add(grp);
+
+    const grassBaseTex = Textures && typeof Textures.createGrassEmbankmentTexture === 'function'
+      ? Textures.createGrassEmbankmentTexture()
+      : null;
+    function cloneGrassMat(repX, repY, colorHex = 0x9aa48a) {
+      let map = null;
+      if (grassBaseTex) {
+        map = grassBaseTex.clone();
+        map.wrapS = THREE.RepeatWrapping;
+        map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(repX, repY);
+        map.needsUpdate = true;
+      }
+      return new THREE.MeshStandardMaterial({
+        map: map || null,
+        color: colorHex,
+        roughness: 0.96,
+        metalness: 0.02,
+      });
+    }
+
+    const landH = 7.2;
+    const landCenterY = deckY - 0.08 - landH * 0.5;
+    const southLandMat = cloneGrassMat(180, 48, 0x96a187);
+    const wingLandMat = cloneGrassMat(80, 10, 0x9aa58b);
+    const slopeBankMat = cloneGrassMat(90, 2, 0xa8af99);
+
+    function addLandBox(w, d, x, z, mat) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, landH, d), mat);
+      m.position.set(x, landCenterY, z);
+      m.receiveShadow = true;
+      grp.add(m);
+    }
+
+    // 1. 南岸广阔后方陆域 (X ∈ [-2400, 2400], Z ∈ [216, 1400]) 与东西两翼延续陆岸
+    addLandBox(4800, 1184, 0, 808, southLandMat);
+    addLandBox(2184, 204, -1308, 114, wingLandMat);
+    addLandBox(2071, 204, 1364.5, 114, wingLandMat);
+
+    // 东西两翼沿江缓坡草岸 (Z ∈ [-12, 12]，避开 [-216, 329] 港区岸线)
+    [
+      { x: -1308, w: 2184 },
+      { x: 1364.5, w: 2071 },
+    ].forEach((b) => {
+      const bank = new THREE.Mesh(new THREE.BoxGeometry(b.w, 1.8, 36), slopeBankMat);
+      bank.position.set(b.x, 2.2, -5.0);
+      bank.rotation.x = -0.085;
+      bank.receiveShadow = true;
+      grp.add(bank);
+    });
+
+    // 2. 港区南边界海关监管围栏 (Z = 215.5，让开卡口通道 X ∈ [19, 71])
+    const fenceBaseMat = new THREE.MeshStandardMaterial({ color: 0x7d848c, roughness: 0.88 });
+    const fenceSteelMat = new THREE.MeshStandardMaterial({ color: 0x2d3748, roughness: 0.48, metalness: 0.65 });
+    [
+      { x1: -214, x2: 19 },
+      { x1: 71, x2: 326 },
+    ].forEach((seg) => {
+      const len = seg.x2 - seg.x1;
+      const cx = (seg.x1 + seg.x2) * 0.5;
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(len, 0.55, 0.36), fenceBaseMat);
+      plinth.position.set(cx, deckY + 0.275, 215.5);
+      grp.add(plinth);
+      const topRail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.1, 0.14), fenceSteelMat);
+      topRail.position.set(cx, deckY + 2.1, 215.5);
+      grp.add(topRail);
+      const midRail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.08, 0.12), fenceSteelMat);
+      midRail.position.set(cx, deckY + 1.35, 215.5);
+      grp.add(midRail);
+      for (let px = seg.x1; px <= seg.x2; px += 8) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.75, 0.14), fenceSteelMat);
+        post.position.set(px, deckY + 1.35, 215.5);
+        grp.add(post);
+      }
+    });
+
+    // 3. 港前卡口广场、四车道疏港大道与东西疏港快速路
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x3b414a, roughness: 0.86, metalness: 0.04 });
+    const whiteMarkMat = new THREE.MeshBasicMaterial({ color: 0xe8edf2 });
+    const yellowMarkMat = new THREE.MeshBasicMaterial({ color: 0xf2b824 });
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0x9aa2ab, roughness: 0.86 });
+    const guardrailMat = new THREE.MeshStandardMaterial({ color: 0xb8c2cc, roughness: 0.4, metalness: 0.72 });
+    const medianMat = cloneGrassMat(2, 16, 0x4f783e);
+
+    function addRoadSurf(w, d, x, y, z, mat) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, y, z);
+      m.receiveShadow = true;
+      grp.add(m);
+      return m;
+    }
+
+    // 港前卡口沥青广场 (X ∈ [22, 68], Z ∈ [188, 242])
+    addRoadSurf(46, 54, 45, deckY + 0.024, 215, asphaltMat);
+    // 5 座卡口柱脚混凝土安全岛 (X = 27, 36, 45, 54, 63)
+    [-18, -9, 0, 9, 18].forEach((gx) => {
+      const island = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.18, 15.0), curbMat);
+      island.position.set(45 + gx, deckY + 0.09, 202);
+      island.receiveShadow = true;
+      grp.add(island);
+    });
+    // 卡口广场车道分界线、中央双黄实线、停止线与进出地面箭头
+    addRoadSurf(0.18, 52, 44.75, deckY + 0.032, 215, yellowMarkMat);
+    addRoadSurf(0.18, 52, 45.25, deckY + 0.032, 215, yellowMarkMat);
+    [27, 63].forEach((bx) => addRoadSurf(0.18, 52, bx, deckY + 0.032, 215, whiteMarkMat));
+    [36, 54].forEach((lx) => {
+      for (let z = 191; z <= 239; z += 7) {
+        addRoadSurf(0.16, 3.2, lx, deckY + 0.032, z, whiteMarkMat);
+      }
+    });
+    // 闸前停止线 & 进出方向箭头
+    addRoadSurf(16.0, 0.35, 53.5, deckY + 0.033, 211.5, whiteMarkMat);
+    addRoadSurf(16.0, 0.35, 36.5, deckY + 0.033, 193.5, whiteMarkMat);
+    function addLaneArrow(ax, az, dirZ) {
+      addRoadSurf(0.32, 3.4, ax, deckY + 0.033, az, whiteMarkMat);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.35, 3), whiteMarkMat);
+      tip.rotation.x = dirZ > 0 ? Math.PI / 2 : -Math.PI / 2;
+      tip.scale.set(1, 1, 0.05);
+      tip.position.set(ax, deckY + 0.036, az + dirZ * 2.1);
+      grp.add(tip);
+    }
+    [49.5, 58.5].forEach((ax) => addLaneArrow(ax, 224, -1));
+    [31.5, 40.5].forEach((ax) => addLaneArrow(ax, 224, 1));
+
+    // 南北四车道疏港大道 (X = 45, Z ∈ [242, 412], 宽 24m -> X ∈ [33, 57])
+    addRoadSurf(24, 170, 45, deckY + 0.028, 327, asphaltMat);
+    // 中央绿化隔离带 (Z ∈ [250, 384]) + 两侧路缘石 + 护栏
+    const median = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.28, 134), medianMat);
+    median.position.set(45, deckY + 0.14, 317);
+    median.receiveShadow = true;
+    grp.add(median);
+    addRoadSurf(0.18, 146, 44.75, deckY + 0.034, 315, yellowMarkMat);
+    addRoadSurf(0.18, 146, 45.25, deckY + 0.034, 315, yellowMarkMat);
+    [33.3, 56.7].forEach((ex) => {
+      addRoadSurf(0.18, 146, ex, deckY + 0.034, 315, whiteMarkMat);
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 146), curbMat);
+      curb.position.set(ex + (ex < 45 ? -0.45 : 0.45), deckY + 0.12, 315);
+      grp.add(curb);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.28, 146), guardrailMat);
+      rail.position.set(ex + (ex < 45 ? -0.85 : 0.85), deckY + 0.65, 315);
+      grp.add(rail);
+    });
+    [39.2, 50.8].forEach((lx) => {
+      for (let z = 246; z <= 382; z += 8) {
+        addRoadSurf(0.16, 3.6, lx, deckY + 0.034, z, whiteMarkMat);
+      }
+    });
+
+    // 东西疏港快速路 (Z = 400, X ∈ [-900, 900], 宽 24m -> Z ∈ [388, 412])
+    addRoadSurf(1800, 24, 0, deckY + 0.03, 400, asphaltMat);
+    // 十字/T 口东西侧分道双黄实线（避开 X ∈ [33, 57] 路口区）
+    [
+      { x1: -900, x2: 33 },
+      { x1: 57, x2: 900 },
+    ].forEach((seg) => {
+      const len = seg.x2 - seg.x1;
+      const cx = (seg.x1 + seg.x2) * 0.5;
+      addRoadSurf(len, 0.18, cx, deckY + 0.036, 399.75, yellowMarkMat);
+      addRoadSurf(len, 0.18, cx, deckY + 0.036, 400.25, yellowMarkMat);
+      [388.3, 411.7].forEach((ez) => addRoadSurf(len, 0.18, cx, deckY + 0.036, ez, whiteMarkMat));
+      for (let dx = seg.x1 + 8; dx < seg.x2 - 6; dx += 14) {
+        addRoadSurf(5.5, 0.16, dx, deckY + 0.036, 394.2, whiteMarkMat);
+        addRoadSurf(5.5, 0.16, dx, deckY + 0.036, 405.8, whiteMarkMat);
+      }
+      // 东西快速路波形护栏（北侧避开路口 X ∈ [33, 57]，南侧连续到 [-900, 900]）
+      const northRail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.28, 0.12), guardrailMat);
+      northRail.position.set(cx, deckY + 0.65, 387.4);
+      grp.add(northRail);
+    });
+    const southRail = new THREE.Mesh(new THREE.BoxGeometry(1800, 0.28, 0.12), guardrailMat);
+    southRail.position.set(0, deckY + 0.65, 412.6);
+    grp.add(southRail);
+
+    // 4. 门架式高速指路牌 (Z = 274，位于闸口机位 Z=250 后方)
+    const signFrameMat = guardrailMat;
+    [32.2, 57.8].forEach((px) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 8.6, 10), signFrameMat);
+      leg.position.set(px, deckY + 4.3, 274);
+      leg.castShadow = true;
+      grp.add(leg);
+    });
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(27.2, 0.45, 0.45), signFrameMat);
+    beam.position.set(45, deckY + 8.1, 274);
+    grp.add(beam);
+
+    let gantryTex = null;
+    if (typeof document !== 'undefined' && document.createElement) {
+      const c = document.createElement('canvas');
+      if (c && typeof c.getContext === 'function') {
+        c.width = 1024;
+        c.height = 192;
+        const ctx = c.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = '#0c5c3a';
+          ctx.fillRect(0, 0, 1024, 192);
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(10, 10, 1004, 172);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 52px "Microsoft YaHei", "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('阳逻港智慧卡口 ↑     |     疏港快速路 ↓', 512, 74);
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 30px "Segoe UI", Arial, sans-serif';
+          ctx.fillText('YANGLUO SMART GATE 30m     ·     PORT EXPRESSWAY', 512, 138);
+          gantryTex = new THREE.CanvasTexture(c);
+          gantryTex.colorSpace = THREE.SRGBColorSpace;
+          gantryTex.anisotropy = 4;
+        }
+      }
+    }
+    const gantrySignMat = new THREE.MeshStandardMaterial({
+      color: gantryTex ? 0xffffff : 0x0c5c3a,
+      map: gantryTex || null,
+      roughness: 0.45,
+      metalness: 0.12,
+    });
+    const signBoard = new THREE.Mesh(new THREE.BoxGeometry(19.5, 3.2, 0.25), gantrySignMat);
+    signBoard.position.set(45, deckY + 8.3, 274);
+    grp.add(signBoard);
+
+    // 5. 疏港大道与快速路路灯（夜间自动亮起）
+    const roadLampMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3d1,
+      emissive: 0xffd27d,
+      emissiveIntensity: 0.0,
+      roughness: 0.25,
+    });
+    if (registry && Array.isArray(registry.nightEmissives)) {
+      registry.nightEmissives.push({ mat: roadLampMat, dayIntensity: 0.0, nightIntensity: 2.2 });
+    }
+    function addStreetLamp(lx, lz, armDirX, armDirZ) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.18, 9.2, 8), signFrameMat);
+      pole.position.set(lx, deckY + 4.6, lz);
+      grp.add(pole);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(armDirX ? 2.4 : 0.12, 0.14, armDirZ ? 2.4 : 0.12), signFrameMat);
+      arm.position.set(lx + armDirX * 1.1, deckY + 9.0, lz + armDirZ * 1.1);
+      grp.add(arm);
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 0.45), roadLampMat);
+      bulb.position.set(lx + armDirX * 2.1, deckY + 8.88, lz + armDirZ * 2.1);
+      grp.add(bulb);
+    }
+    for (let z = 254; z <= 382; z += 32) {
+      addStreetLamp(31.8, z, 1, 0);
+      addStreetLamp(58.2, z, -1, 0);
+    }
+    for (let x = -380; x <= 440; x += 64) {
+      if (x >= 20 && x <= 70) continue;
+      addStreetLamp(x, 386.8, 0, 1);
+      addStreetLamp(x, 413.2, 0, -1);
+    }
+
+    // 6. 疏港大道行道树 + 后方物流园区远景厂房与林带（Z ∈ [445, 580]）
+    const extraTrees = [];
+    for (let z = 248; z <= 380; z += 16) {
+      extraTrees.push([25, deckY, z]);
+      extraTrees.push([65, deckY, z]);
+    }
+    for (let x = -460; x <= 480; x += 34) {
+      if (x >= 10 && x <= 80) continue;
+      extraTrees.push([x, deckY, 422 + ((Math.abs(x) * 3) % 10)]);
+    }
+    buildInstancedTrees(grp, extraTrees);
+
+    const bgRoofMat = new THREE.MeshStandardMaterial({ color: 0x3a6491, roughness: 0.55 });
+    const bgWallMat = new THREE.MeshStandardMaterial({ color: 0xd0d6de, roughness: 0.65 });
+    [
+      { x: -165, z: 485, w: 68, h: 12, d: 34 },
+      { x: -72, z: 505, w: 74, h: 13.5, d: 38 },
+      { x: 145, z: 490, w: 76, h: 13, d: 36 },
+      { x: 255, z: 515, w: 62, h: 11.5, d: 32 },
+    ].forEach((b) => {
+      const body = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), bgWallMat);
+      body.position.set(b.x, deckY + b.h * 0.5, b.z);
+      grp.add(body);
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(b.w + 1.2, 0.9, b.d + 1.2), bgRoofMat);
+      roof.position.set(b.x, deckY + b.h + 0.45, b.z);
+      grp.add(roof);
     });
   }
 

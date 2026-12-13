@@ -56,14 +56,15 @@
       vec2 p = worldPosition.xz;
       float t = time;
 
-      float fadeA = 1.0 / ( 1.0 + dist / 90.0 );
-      float fadeB = 1.0 / ( 1.0 + dist / 260.0 );
+      float fadeA = 1.0 / ( 1.0 + dist / 150.0 );
+      float fadeB = 1.0 / ( 1.0 + dist / 520.0 );
 
+      // 四层法线叠加自西向东 (+X) 长江主水流 + 斜向风浪交错干涉
       vec2 n = vec2( 0.0 );
-      n += waveSample( p / 6.5, vec2( t * 0.031, t * 0.017 ) ) * 0.30 * fadeA;
-      n += waveSample( p / 19.0 + 0.37, vec2( - t * 0.019, t * 0.023 ) ) * 0.42 * fadeA;
-      n += waveSample( p / 57.0 + 0.71, vec2( t * 0.011, - t * 0.007 ) ) * 0.50 * fadeB;
-      n += waveSample( p / 170.0 + 0.13, vec2( - t * 0.004, t * 0.005 ) ) * 0.42;
+      n += waveSample( p / 7.5, vec2( -t * 0.16, t * 0.055 ) ) * 0.36 * fadeA;
+      n += waveSample( p / 21.0 + 0.37, vec2( -t * 0.105, -t * 0.042 ) ) * 0.48 * fadeA;
+      n += waveSample( p / 52.0 + 0.71, vec2( -t * 0.058, t * 0.025 ) ) * 0.56 * fadeB;
+      n += waveSample( p / 135.0 + 0.13, vec2( -t * 0.028, -t * 0.011 ) ) * 0.46;
       n *= uWaterChop;
 
       vec3 N = normalize( vec3( n.x, 1.0, n.y ) );
@@ -71,23 +72,24 @@
       float fresnel = 0.02 + 0.98 * pow( 1.0 - cosT, 5.0 );
 
       vec2 muv = mirrorCoord.xy / mirrorCoord.w;
-      vec2 off = N.xz * distortionScale * ( 0.0035 + 0.55 / ( dist + 30.0 ) );
+      vec2 off = N.xz * distortionScale * ( 0.0055 + 0.75 / ( dist + 30.0 ) );
       vec3 refl = texture2D( mirrorSampler, muv + off ).rgb * 0.5
         + texture2D( mirrorSampler, muv + off * 1.6 + vec2( 0.0012, 0.0006 ) ).rgb * 0.25
         + texture2D( mirrorSampler, muv + off * 0.5 - vec2( 0.0010, 0.0008 ) ).rgb * 0.25;
 
       float shadowMask = getShadowMask();
 
-      // 水体本色：俯视看浑浊浅色，掠射看深色
+      // 水体本色：俯视看浑浊浅色，掠射看深色 + 波峰动态明暗层
+      float crest = smoothstep( 0.28, 0.78, length( n ) );
       vec3 body = mix( uWaterDeep, uWaterShallow, pow( cosT, 0.65 ) );
       body *= 0.42 + 0.58 * max( dot( N, sunDirection ), 0.0 );
-      body += waterColor * 0.06;
+      body += waterColor * 0.06 + uWaterShallow * crest * 0.11;
 
       vec3 H = normalize( V + sunDirection );
       float ndh = max( dot( N, H ), 0.0 );
-      float spec = pow( ndh, 900.0 ) * 14.0 + pow( ndh, 120.0 ) * 0.9 + pow( ndh, 24.0 ) * 0.08;
+      float spec = pow( ndh, 900.0 ) * 14.0 + pow( ndh, 120.0 ) * 0.9 + pow( ndh, 24.0 ) * 0.11;
 
-      vec3 col = mix( body, refl, fresnel ) + sunColor * spec * uWaterGlitter * shadowMask;
+      vec3 col = mix( body, refl, fresnel ) + sunColor * ( spec * uWaterGlitter + crest * 0.045 ) * shadowMask;
       col *= mix( 0.62, 1.0, shadowMask );
 
       gl_FragColor = vec4( col, alpha );
@@ -293,10 +295,12 @@
         uniforms: fallbackWaterUniforms,
         vertexShader: `varying vec3 vWp; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vWp=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
         fragmentShader: `
-          uniform vec3 uDeepColor, uShallowColor, uSkyReflect; varying vec3 vWp;
+          uniform float uTime; uniform vec3 uDeepColor, uShallowColor, uSkyReflect; varying vec3 vWp;
           void main(){
             float ch = smoothstep(-35.0, -140.0, vWp.z);
-            gl_FragColor = vec4(mix(uShallowColor, uDeepColor, ch) * 0.75 + uSkyReflect * 0.25, 1.0);
+            float w = 0.5 + 0.5 * sin(vWp.x * 0.14 - uTime * 1.8 + sin(vWp.z * 0.09) * 1.6);
+            vec3 baseCol = mix(uShallowColor, uDeepColor, ch) * (0.72 + w * 0.09) + uSkyReflect * 0.25;
+            gl_FragColor = vec4(baseCol, 1.0);
           }
         `,
       });
@@ -439,7 +443,7 @@
       if (camera) skyDome.mesh.position.copy(camera.position);
       skyDome.material.uniforms.uTime.value = elapsed;
       if (planarWater) {
-        planarWater.material.uniforms.time.value = elapsed * 0.45;
+        planarWater.material.uniforms.time.value = elapsed * 1.15;
       }
       if (fallbackWaterUniforms) {
         fallbackWaterUniforms.uTime.value = elapsed;
