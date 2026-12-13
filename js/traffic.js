@@ -2811,6 +2811,13 @@
         shipObj.cargoMesh.scale.y = 0.08 + 0.48 * ratio;
       },
 
+      // 货堆顶面世界高程：抓斗下放深度要跟着它走，否则卸到后段抓斗悬在舱底上方
+      getCargoTopY() {
+        const m = shipObj.cargoMesh;
+        if (!m || !m.visible) return CONFIG.WATER_Y;
+        return g.position.y + m.position.y + m.geometry.parameters.radiusTop * m.scale.y;
+      },
+
       onGrabUnloaded() {
         if (bulk.status !== 'DOCKED') return;
         bulk.grabsRemaining = Math.max(0, bulk.grabsRemaining - 1);

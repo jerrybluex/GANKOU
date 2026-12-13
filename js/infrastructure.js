@@ -745,13 +745,14 @@
     const PLAT_H = 0.6;
     const PLAT_TOP = PLAT_Y + PLAT_H;
 
-    // 臂尖吊点：运动学接口，勿改。受料斗位置（抓斗回转 2.05 rad 的落点）、
-    // HOLD_DROP / HOPPER_DROP 都按这组数算，改了抓斗就对不上货堆和料斗。
+    // 臂尖吊点（运动学接口）。工作幅度 16.0 m = 门机中心到散货船中线的垂直距离，
+    // 回转角 0 时抓斗正落在货堆中线上；受料斗位置按同一半径、回转 2.05 rad 反算。
+    // 改 tipZ 必须同步改受料斗，并复验抓斗落点与货堆/料斗的对位。
     const tipY = 29.5;
-    const tipZ = -21.6;
+    const tipZ = -16.0;
     const BOOM_FOOT = [0, PLAT_TOP + 0.55, -3.4];
-    const BOOM_TIP = [0, 27.4, -18.4];
-    const TRUNK_REAR = [0, 29.2, -13.2];
+    const BOOM_TIP = [0, 27.4, -12.8];
+    const TRUNK_REAR = [0, 29.2, -7.6];
     const AFRAME_APEX = [0, 26.6, 1.2];
 
     const BGU = window.ThreeExtras && window.ThreeExtras.BufferGeometryUtils;
@@ -778,18 +779,20 @@
 
     // 轨道：三台门机共用一对，沿平台长边方向，铺在平台顶面上
     const railGroup = new THREE.Group();
-    railGroup.position.set(280, deckY, -52.5);
+    railGroup.position.set(290.85, deckY, -54.93);
     railGroup.rotation.y = jettyYaw;
     [-GAUGE / 2, GAUGE / 2].forEach((rz) => {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(78, 0.16, 0.15), grabMat);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(70, 0.16, 0.15), grabMat);
       rail.position.set(0, 0.08, rz);
       rail.receiveShadow = true;
       railGroup.add(rail);
     });
     parent.add(railGroup);
 
-    [255, 280, 305].forEach((x, idx) => {
-      const z = -47 - idx * 5.5;
+    // 三台门机沿轨道布置：沿船身方向相对船中 -18 / +2 / +22 m（散货船货舱 x∈[-19.8, 25.8]）。
+    // 原 255/280/305 是按河岸等距摆的，1# 机落点在货舱外 15 m，2#/3# 落在货堆侧坡外。
+    [271.32, 290.84, 310.36].forEach((x, idx) => {
+      const z = -50.66 - idx * 4.36;
       const jg = new THREE.Group();
       jg.position.set(x, deckY, z);
       jg.rotation.y = jettyYaw;
@@ -836,10 +839,10 @@
       bearing.position.y = DRUM_TOP + BEARING_H / 2;
       jg.add(bearing);
 
-      // 码头陆侧受料斗：抓斗在回转角 2.05 rad 时落点为门机局部 (-19.17, ·, 9.96)，
+      // 码头陆侧受料斗：抓斗在回转角 2.05 rad 时落点为门机局部 (-14.19, ·, 7.38)，
       // 受料斗必须放在同一回转半径上，否则抓斗在空气中开斗
       const hopper = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 1.1, 3.6, 8), hopperMat);
-      hopper.position.set(-19.2, 2.2, 10.0);
+      hopper.position.set(-14.2, 2.2, 7.4);
       hopper.castShadow = true;
       jg.add(hopper);
 
@@ -933,7 +936,7 @@
       turretGroup.add(rope);
 
       // 双瓣抓斗：两瓣绕 x 轴开闭（update 驱动 jawL / jawR 的 rotation.x）。
-      // 斗瓣下缘保持在原点下方约 1.15 m，与 HOLD_DROP 算出的货堆入土深度一致，勿加深。
+      // 斗瓣下缘在原点下方 1.22 m；HOLD_DROP 按这个偏移反算货堆入土深度，改斗瓣必须同步改。
       const grab = new THREE.Group();
       grab.position.set(0, tipY - 10.0, tipZ);
       const grabHead = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.8, 1.3), jibRed);
@@ -978,6 +981,7 @@
     });
 
     if (registry) {
+      registry.bulkCranes = bulkCranes;
       registry.areBulkCranesClear = function () {
         for (let i = 0; i < bulkCranes.length; i++) {
           if (bulkCranes[i].angle < 1.75 || bulkCranes[i].drop > 10.5) return false;
@@ -995,19 +999,34 @@
       if (effDt <= 0) return;
       const shipReady = !eastBulkBerth || eastBulkBerth.isReadyForCranes();
       const SAFE_DROP = 9.0;
-      const HOLD_DROP = 30.8;
       const HOPPER_DROP = 21.8;
       const SLEW_ANGLE = 2.05;
+
+      // 抓斗下放深度跟随货堆顶面：颚口咬入货堆约 0.5 m。
+      // 抓斗原点世界 y = deckY + tipY − drop，颚口下缘再低 1.22 m（见抓斗建模）。
+      // 原来写死 30.8，按满载货堆算出的颚口落点还悬在堆顶上方 1 m 以上，
+      // 卸到后段货堆变低后离得更远，抓斗全程不接触货物。
+      const cargoTopY =
+        eastBulkBerth && typeof eastBulkBerth.getCargoTopY === 'function'
+          ? eastBulkBerth.getCargoTopY()
+          : CONFIG.WATER_Y + 2.5;
+      const HOLD_DROP = Math.max(26, Math.min(34, deckY + tipY - 1.22 - (cargoTopY - 0.5)));
+
+      // 但时序边界不能跟着货堆走：卸一抓后货堆变低、HOLD_DROP 变大、归一化边界随之前移，
+      // 会把刚跨过 dumpAt 的抓斗重新"吞"回边界之前，下一帧再次触发卸料——
+      // 实测 4 抓在 0.5 s 内被连锁扣光。故时序按"空舱最深下放"这个常量算，
+      // 实际下放深度仍用 HOLD_DROP；峰值速度 1.5×(32.1−9)/segDown = 1.33 m/s 不超限。
+      const TIMING_HOLD_DROP = 32.1;
 
       // 各段时长由「行程 ÷ 实机速度」算得，不写死相位比例：
       // 门座抓斗起重机起升 40–80 m/min（上限 1.33 m/s）、回转 0.8–1.5 rpm（上限 0.157 rad/s）。
       // 段内用 smoothstep01 缓动，其峰值速率是平均的 1.5 倍，所以平均速度取上限的 2/3，峰值才不超上限。
-      // 这样 HOLD_DROP / HOPPER_DROP 改动后各段时长自动跟随，不会出现速度失配。
+      // 起升段行程按 TIMING_HOLD_DROP 计算，不随货堆高度抖动。
       const HOIST_SPEED = 0.887; // m/s，峰值 1.33 m/s（80 m/min）
       const SLEW_SPEED = 0.1047; // rad/s，峰值 0.157 rad/s ≈ 1.5 rpm
       const DIG_SEC = 1.44; // 抓斗闭合切入货堆
       const DUMP_SEC = 1.44; // 开斗卸料
-      const segDown = (HOLD_DROP - SAFE_DROP) / HOIST_SPEED;
+      const segDown = (TIMING_HOLD_DROP - SAFE_DROP) / HOIST_SPEED;
       const segSlew = SLEW_ANGLE / SLEW_SPEED;
       const segHopper = (HOPPER_DROP - SAFE_DROP) / HOIST_SPEED;
       const cycleSec = segDown * 2 + segHopper * 2 + segSlew * 2 + DIG_SEC + DUMP_SEC;
