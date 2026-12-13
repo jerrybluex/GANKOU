@@ -1510,7 +1510,9 @@
         } else {
           tr.targetStopX = tr.assignedCrane.state.x + 4.45;
           const dxToStop = tr.targetStopX - kp.x;
-          if (dxToStop <= 0.35 && dxToStop >= -1.2) {
+          // 到位判据用「剩余距离 ≤ 本步行驶距离」而不是固定 0.35 m：
+          // 固定阈值会把最后 0.35 m 一次性补齐，按位置差分算出的车速会虚高到 8 m/s
+          if (dxToStop <= tr.speed * stepDt && dxToStop >= -1.2) {
             tr.dist = (tr.dist + dxToStop) % tr.route.totalLength;
             applyArticulatedPose(tr, CONFIG.DECK_Y);
             tr.speed = 0;
@@ -1533,7 +1535,8 @@
       // 若已预约交接场桥，逼近目标停车点时平滑减速停稳
       if (tr.assignedYardCrane && tr.targetStopZ !== null) {
         const dzToStop = tr.targetStopZ - kp.z;
-        if (dzToStop <= 0.35 && dzToStop >= -1.2) {
+        // 同上：到位时补齐的距离不超过一步行驶距离
+        if (dzToStop <= tr.speed * stepDt && dzToStop >= -1.2) {
           tr.dist = (tr.dist + dzToStop) % tr.route.totalLength;
           applyArticulatedPose(tr, CONFIG.DECK_Y);
           tr.speed = 0;
