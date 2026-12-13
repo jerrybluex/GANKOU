@@ -356,6 +356,7 @@
       camera,
       renderer,
       controls,
+      registry,
       probe,
       stats() {
         return {
