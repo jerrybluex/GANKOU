@@ -484,6 +484,17 @@
       });
       trafficGroup.add(meshParts.root);
 
+      // 大灯真实光束：原先只有灯罩自发光，路面和前方箱体都不受光。
+      // 挂在牵引头上（牵引头相对车根节点偏航），target 一并入组以便随车更新世界矩阵。
+      if (registry) {
+        const beam = new THREE.SpotLight(0xfff1d6, 0, 46, 0.62, 0.55, 1.4);
+        beam.position.set(0, 0.95, 4.62);
+        beam.target.position.set(0, 0.1, 24);
+        beam.userData.nightIntensity = 30;
+        meshParts.tractorGroup.add(beam, beam.target);
+        registry.nightLights.push(beam);
+      }
+
       // 计算无初始冲突的均匀环线起点
       const countInRoute = Math.ceil(truckCount / routes.length);
       const slotInRoute = Math.floor(i / routes.length);

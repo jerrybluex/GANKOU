@@ -620,9 +620,72 @@
     const steelCable = new THREE.MeshStandardMaterial({ color: 0x2f353d, metalness: 0.85 });
     const hopperMat = new THREE.MeshStandardMaterial({ color: 0x454f59, roughness: 0.65, metalness: 0.45 });
     const grabMat = new THREE.MeshStandardMaterial({ color: 0x272c33, roughness: 0.55, metalness: 0.65 });
+    const cabMat = new THREE.MeshStandardMaterial({ color: 0xdde2e6, roughness: 0.45, metalness: 0.15 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x16283a, roughness: 0.12, metalness: 0.6 });
 
     const bulkCranes = [];
     const jettyYaw = 0.22;
+
+    // ---- 门座抓斗起重机主要尺寸 ----
+    // 依据检索到的厂商参数（详见 docs/verification/portal-crane-reference.md）：
+    // 轨距/基距 10.5 m、门架下净空 6–9 m、尾径 6.5–9.5 m、四连杆（人字架+拉杆+象鼻梁+臂架）水平变幅。
+    const GAUGE = 10.5; // 轨距：海侧/陆侧两轨中心距
+    const BASE = 10.5; // 基距：同一条轨上两门腿中心距
+    const LEG_W = 1.1;
+    const BOGIE_H = 1.2;
+    const LEG_TOP = 9.4; // 门腿顶 = 门架下净空
+    const FRAME_H = 1.7; // 上横梁高度
+    const FRAME_TOP = LEG_TOP + FRAME_H;
+    const DRUM_R = 2.7; // 支承圆筒
+    const DRUM_TOP = FRAME_TOP + 1.5;
+    const BEARING_R = 3.1; // 回转支承
+    const BEARING_H = 0.45;
+    const PLAT_Y = DRUM_TOP + BEARING_H; // 转台底面
+    const PLAT_H = 0.6;
+    const PLAT_TOP = PLAT_Y + PLAT_H;
+
+    // 臂尖吊点：运动学接口，勿改。受料斗位置（抓斗回转 2.05 rad 的落点）、
+    // HOLD_DROP / HOPPER_DROP 都按这组数算，改了抓斗就对不上货堆和料斗。
+    const tipY = 29.5;
+    const tipZ = -21.6;
+    const BOOM_FOOT = [0, PLAT_TOP + 0.55, -3.4];
+    const BOOM_TIP = [0, 27.4, -18.4];
+    const TRUNK_REAR = [0, 29.2, -13.2];
+    const AFRAME_APEX = [0, 26.6, 1.2];
+
+    const BGU = window.ThreeExtras && window.ThreeExtras.BufferGeometryUtils;
+    function mergeGeos(list) {
+      if (BGU && typeof BGU.mergeGeometries === 'function') {
+        const g = BGU.mergeGeometries(list, false);
+        if (g) return g;
+      }
+      return list[0]; // 退化：仅在 BufferGeometryUtils 缺失时发生
+    }
+
+    // 在 a→b 之间放一根箱形梁。长度方向沿局部 z，lookAt 让 +z 指向 b；
+    // w 是水平宽度，d 是梁所在竖直面内的截面高度。必须在加入父节点之前调用。
+    function beam(group, mat, a, b, w, d, shadow) {
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, d, len), mat);
+      m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+      m.lookAt(b[0], b[1], b[2]);
+      m.castShadow = !!shadow;
+      m.receiveShadow = true;
+      group.add(m);
+      return m;
+    }
+
+    // 轨道：三台门机共用一对，沿平台长边方向，铺在平台顶面上
+    const railGroup = new THREE.Group();
+    railGroup.position.set(280, deckY, -52.5);
+    railGroup.rotation.y = jettyYaw;
+    [-GAUGE / 2, GAUGE / 2].forEach((rz) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(78, 0.16, 0.15), grabMat);
+      rail.position.set(0, 0.08, rz);
+      rail.receiveShadow = true;
+      railGroup.add(rail);
+    });
+    parent.add(railGroup);
 
     [255, 280, 305].forEach((x, idx) => {
       const z = -47 - idx * 5.5;
@@ -630,18 +693,47 @@
       jg.position.set(x, deckY, z);
       jg.rotation.y = jettyYaw;
 
-      [-3.2, 3.2].forEach((lx) => {
-        [-3.2, 3.2].forEach((lz) => {
-          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9.5, 0.8), jibRed);
-          leg.position.set(lx, 4.75, lz);
+      // ---- 门架（不回转）：行走台车 + 门腿 + 上横梁 + 支承圆筒 + 回转支承 ----
+      [-BASE / 2, BASE / 2].forEach((lx) => {
+        [-GAUGE / 2, GAUGE / 2].forEach((lz) => {
+          const bogie = new THREE.Mesh(new THREE.BoxGeometry(3.4, BOGIE_H - 0.16, 1.2), grabMat);
+          bogie.position.set(lx, 0.16 + (BOGIE_H - 0.16) / 2, lz);
+          bogie.castShadow = true;
+          jg.add(bogie);
+
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(LEG_W, LEG_TOP - BOGIE_H, LEG_W), jibRed);
+          leg.position.set(lx, BOGIE_H + (LEG_TOP - BOGIE_H) / 2, lz);
           leg.castShadow = true;
           jg.add(leg);
         });
       });
 
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.8, 1.4, 12), jibRed);
-      ring.position.y = 9.8;
-      jg.add(ring);
+      // 上横梁：两条主梁（沿轨道方向）+ 两条端梁（垂直轨道方向）+ 中央主梁
+      [-GAUGE / 2, GAUGE / 2].forEach((lz) => {
+        const main = new THREE.Mesh(new THREE.BoxGeometry(BASE + LEG_W, FRAME_H, 1.2), jibRed);
+        main.position.set(0, LEG_TOP + FRAME_H / 2, lz);
+        main.castShadow = true;
+        jg.add(main);
+      });
+      [-BASE / 2, BASE / 2].forEach((lx) => {
+        const end = new THREE.Mesh(new THREE.BoxGeometry(1.2, FRAME_H, GAUGE + LEG_W), jibRed);
+        end.position.set(lx, LEG_TOP + FRAME_H / 2, 0);
+        end.castShadow = true;
+        jg.add(end);
+      });
+      const centerBeam = new THREE.Mesh(new THREE.BoxGeometry(BASE + LEG_W, FRAME_H, 1.6), jibRed);
+      centerBeam.position.set(0, LEG_TOP + FRAME_H / 2, 0);
+      jg.add(centerBeam);
+
+      // 支承圆筒：下端插入中央主梁，上端托回转支承
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(DRUM_R, DRUM_R, DRUM_TOP - LEG_TOP - 0.5, 20), jibRed);
+      drum.position.y = (DRUM_TOP + LEG_TOP + 0.5) / 2;
+      drum.castShadow = true;
+      jg.add(drum);
+
+      const bearing = new THREE.Mesh(new THREE.CylinderGeometry(BEARING_R, BEARING_R, BEARING_H, 24), grabMat);
+      bearing.position.y = DRUM_TOP + BEARING_H / 2;
+      jg.add(bearing);
 
       // 码头陆侧受料斗：抓斗在回转角 2.05 rad 时落点为门机局部 (-19.17, ·, 9.96)，
       // 受料斗必须放在同一回转半径上，否则抓斗在空气中开斗
@@ -650,50 +742,121 @@
       hopper.castShadow = true;
       jg.add(hopper);
 
-      // 可回转上部机房 + 臂架 + 钢丝绳 + 抓斗
+      // ---- 回转上部（随 turretGroup 转动）----
       const turretGroup = new THREE.Group();
       turretGroup.userData.dynamic = true;
       jg.add(turretGroup);
 
-      const house = new THREE.Mesh(new THREE.BoxGeometry(5.6, 5.2, 6.8), jibBlue);
-      house.position.y = 13.0;
+      // 静态上部先放进 upper 再合并，避免 dynamic 子树里的几十个零件各占一次 draw call
+      const upper = new THREE.Group();
+      turretGroup.add(upper);
+
+      const platform = new THREE.Mesh(new THREE.BoxGeometry(7.6, PLAT_H, 11.0), jibRed);
+      platform.position.set(0, PLAT_Y + PLAT_H / 2, 1.3);
+      platform.castShadow = true;
+      upper.add(platform);
+
+      // 机房
+      const house = new THREE.Mesh(new THREE.BoxGeometry(5.4, 4.4, 6.6), jibBlue);
+      house.position.set(0, PLAT_TOP + 2.2, 1.6);
       house.castShadow = true;
-      turretGroup.add(house);
+      upper.add(house);
 
-      const aFrame = new THREE.Mesh(new THREE.BoxGeometry(1.0, 9.5, 1.0), jibRed);
-      aFrame.position.set(0, 19.5, 1.5);
-      aFrame.rotation.x = -0.22;
-      turretGroup.add(aFrame);
+      // 配重：转台尾部，尾径约 6.8 m
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(5.8, 2.6, 1.8), hopperMat);
+      counter.position.set(0, PLAT_TOP + 1.3, 5.7);
+      counter.castShadow = true;
+      upper.add(counter);
 
-      const boom = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.2, 28), jibRed);
-      boom.position.set(0, 22.5, -10.0);
-      boom.rotation.x = 0.56;
-      boom.castShadow = true;
-      turretGroup.add(boom);
+      // 司机室：前右侧外挑，能看清泊位装卸
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.3, 2.6), cabMat);
+      cab.position.set(3.5, PLAT_TOP + 2.6, -3.6);
+      cab.castShadow = true;
+      upper.add(cab);
+      const cabGlass = new THREE.Mesh(new THREE.BoxGeometry(2.26, 1.1, 2.66), glassMat);
+      cabGlass.position.set(3.5, PLAT_TOP + 2.95, -3.6);
+      upper.add(cabGlass);
+      const cabBracket = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.5, 0.6), jibRed);
+      cabBracket.position.set(3.0, PLAT_TOP + 0.75, -3.6);
+      upper.add(cabBracket);
 
-      const stay = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 18, 4), steelCable);
-      stay.position.set(0, 26.8, -8.5);
-      stay.rotation.x = 1.28;
-      turretGroup.add(stay);
+      // 人字架：前后两条斜腿在顶部交汇，顶部设起升导向滑轮与拉杆铰点
+      [-3.0, 3.0].forEach((sx) => {
+        beam(upper, jibRed, [sx, PLAT_TOP, -2.2], [sx * 0.3, AFRAME_APEX[1], AFRAME_APEX[2]], 0.7, 0.8, true);
+        beam(upper, jibRed, [sx, PLAT_TOP, 5.0], [sx * 0.3, AFRAME_APEX[1], AFRAME_APEX[2]], 0.7, 0.8, true);
+      });
+      const apexBeam = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.1), jibRed);
+      apexBeam.position.set(AFRAME_APEX[0], AFRAME_APEX[1], AFRAME_APEX[2]);
+      upper.add(apexBeam);
+      // 人字架中部平台（变幅齿条机构所在）
+      const midPlat = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.2, 3.2), grabMat);
+      midPlat.position.set(0, 20.0, 1.4);
+      upper.add(midPlat);
 
-      // 臂尖局部坐标大约在 (0, 29.8, -21.8)
-      const tipY = 29.5;
-      const tipZ = -21.6;
-      const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.0, 6), steelCable);
+      // 臂架：下铰点在前横梁上，上端与象鼻梁铰接
+      beam(upper, jibRed, BOOM_FOOT, BOOM_TIP, 1.5, 1.7, true);
+      // 象鼻梁：后端接拉杆、中部铰接臂架、前端为吊点，三段构成一个刚性三角
+      beam(upper, jibRed, TRUNK_REAR, BOOM_TIP, 1.2, 1.3, true);
+      beam(upper, jibRed, BOOM_TIP, [0, tipY, tipZ], 1.2, 1.3, true);
+      beam(upper, jibRed, TRUNK_REAR, [0, tipY, tipZ], 0.5, 0.5, false);
+      // 刚性大拉杆：人字架顶 → 象鼻梁后端
+      [-0.9, 0.9].forEach((sx) => {
+        beam(upper, jibRed, [sx, AFRAME_APEX[1], AFRAME_APEX[2]], [sx * 0.6, TRUNK_REAR[1], TRUNK_REAR[2]], 0.28, 0.28, false);
+      });
+      // 起升钢丝绳：人字架顶滑轮 → 臂头滑轮 → 象鼻梁前端吊点滑轮
+      beam(upper, steelCable, [0, AFRAME_APEX[1] + 0.6, AFRAME_APEX[2]], [0, BOOM_TIP[1] + 1.1, BOOM_TIP[2]], 0.1, 0.1, false);
+      beam(upper, steelCable, [0, BOOM_TIP[1] + 1.1, BOOM_TIP[2]], [0, tipY + 0.75, tipZ], 0.1, 0.1, false);
+      const sheave = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.5, 16), grabMat);
+      sheave.rotation.z = Math.PI / 2;
+      sheave.position.set(0, tipY, tipZ);
+      upper.add(sheave);
+
+      // 转台栏杆
+      const railY = PLAT_TOP + 1.1;
+      [[-3.7, -4.1, 3.7, -4.1], [3.7, -4.1, 3.7, 6.7], [3.7, 6.7, -3.7, 6.7], [-3.7, 6.7, -3.7, -4.1]].forEach(([x1, z1, x2, z2]) => {
+        beam(upper, jibBlue, [x1, railY, z1], [x2, railY, z2], 0.08, 0.08, false);
+      });
+
+      window.PortTwin.mergeStatic(upper);
+
+      // 起升钢丝绳：四绳（两起升两开闭）。运动学接口——几何为单位高度、中心在原点，
+      // update 里只改 scale.y 和 position.y，所以不能加进 upper 合并。
+      const ropeGeos = [];
+      [[-0.28, -0.2], [0.28, -0.2], [-0.28, 0.2], [0.28, 0.2]].forEach(([rx, rz]) => {
+        const g = new THREE.CylinderGeometry(0.05, 0.05, 1.0, 6);
+        g.translate(rx, 0, rz);
+        ropeGeos.push(g);
+      });
+      const rope = new THREE.Mesh(mergeGeos(ropeGeos), steelCable);
       rope.position.set(0, tipY - 5.0, tipZ);
       turretGroup.add(rope);
 
+      // 双瓣抓斗：两瓣绕 x 轴开闭（update 驱动 jawL / jawR 的 rotation.x）。
+      // 斗瓣下缘保持在原点下方约 1.15 m，与 HOLD_DROP 算出的货堆入土深度一致，勿加深。
       const grab = new THREE.Group();
       grab.position.set(0, tipY - 10.0, tipZ);
-      const jawL = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 0.9), grabMat);
-      jawL.position.set(0, -0.4, -0.45);
-      jawL.rotation.x = 0.25;
-      const jawR = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.5, 0.9), grabMat);
-      jawR.position.set(0, -0.4, 0.45);
-      jawR.rotation.x = -0.25;
-      const grabHead = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 1.2), jibRed);
-      grabHead.position.y = 0.4;
-      grab.add(jawL, jawR, grabHead);
+      const grabHead = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.8, 1.3), jibRed);
+      grabHead.position.y = 0.45;
+      grab.add(grabHead);
+
+      const jawL = new THREE.Group();
+      const jawR = new THREE.Group();
+      [jawL, jawR].forEach((jaw, j) => {
+        const s = j === 0 ? -1 : 1;
+        // 三段逐段外倾再收口，合成一条弧形斗壳
+        const seg1 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 0.2), grabMat);
+        seg1.position.set(0, -0.05, s * 0.3);
+        seg1.rotation.x = -s * 0.5;
+        const seg2 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.55, 0.2), grabMat);
+        seg2.position.set(0, -0.55, s * 0.58);
+        seg2.rotation.x = -s * 0.1;
+        const seg3 = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.5, 0.2), grabMat);
+        seg3.position.set(0, -0.98, s * 0.5);
+        seg3.rotation.x = s * 0.6;
+        jaw.add(seg1, seg2, seg3);
+        window.PortTwin.mergeStatic(jaw);
+        grab.add(jaw);
+      });
       turretGroup.add(grab);
 
       parent.add(jg);
@@ -1099,10 +1262,11 @@
         registry.volumetricCones.push(cone);
       }
 
-      if (!isPierPole && idx % 3 === 0 && registry) {
-        const pl = new THREE.PointLight(0xffd799, 0, 130, 1.35);
+      // 每根灯杆都挂一盏真实点光源：原先只有 4 根有，其余 14 根只有光晕和光锥，地面不亮
+      if (registry) {
+        const pl = new THREE.PointLight(0xffd799, 0, 150, 1.3);
         pl.position.set(mx, deckY + height - 1, mz);
-        pl.userData.nightIntensity = 62;
+        pl.userData.nightIntensity = isPierPole ? 38 : 62;
         nightLightGroup.add(pl);
         registry.nightLights.push(pl);
       }

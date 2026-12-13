@@ -410,6 +410,8 @@
         }
         for (const pl of registry.nightLights) {
           pl.intensity = isNight ? pl.userData.nightIntensity : 0;
+          // 车灯挂在每辆车的牵引头上、不在 NightPointLights 组里，白天必须逐盏隐藏
+          pl.visible = isNight;
         }
         // 白天整组隐藏点光源：强度为 0 的点光源仍会参与着色器分支计算
         const lightGroup = registry.nightLightGroups && registry.nightLightGroups[0];
