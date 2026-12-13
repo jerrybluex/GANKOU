@@ -1636,7 +1636,6 @@
 
       let targetSpeed = tr.maxSpeed;
       let yielding = false;
-      let emergencyRoverStop = false;
 
       // 外集卡在智慧卡口称重与车牌识别区平滑减速，并在远端幕外调头换装重/空箱
       if (tr.isExternalGate) {
@@ -1864,7 +1863,6 @@
         if (minRoverFwd <= 8.0) {
           targetSpeed = 0;
           yielding = true;
-          emergencyRoverStop = true;
         } else if (minRoverFwd < 24.0) {
           const rRatio = (minRoverFwd - 8.0) / (24.0 - 8.0);
           const rCap = tr.maxSpeed * rRatio;
@@ -1876,10 +1874,10 @@
       }
 
       tr.yielding = yielding;
-      // 轮胎-沥青路面峰值附着系数约 0.8，干燥平路极限减速度 ≈ 7.8 m/s²；遇机器狗避让提高应急制动力
+      // 轮胎-沥青路面峰值附着系数约 0.8，干燥平路极限减速度 ≈ 7.8 m/s²，取 7.5 m/s²。
+      // 避让机器狗同样受轮胎附着限制，不能超过这个值（原 14 m/s² 相当于 1.4 g，实测制动 p99 超标）
       if (targetSpeed === 0) {
-        const decel = emergencyRoverStop ? 14.0 : 7.5;
-        tr.speed = Math.max(0, tr.speed - decel * stepDt);
+        tr.speed = Math.max(0, tr.speed - 7.5 * stepDt);
       } else if (tr.speed > targetSpeed) {
         tr.speed = Math.max(targetSpeed, tr.speed - 3.5 * stepDt);
       } else {
