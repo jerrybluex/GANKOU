@@ -2618,7 +2618,10 @@
             shipObj.wake.visible = true;
             setWakeIntensity(shipObj.wake, 0.45);
           }
-          const dur = 8.5;
+          // S3：横移+外摆合计约 48.3 m，smoothstep 峰值速率 1.5×均速。
+          // 原 8.5 s 时峰值 8.53 m/s，超出港内 6.0 m/s 上限（此前审计误归因为江面航道船）；
+          // 12.5 s 后峰值 5.80 m/s。
+          const dur = 12.5;
           berth.stateTimer = Math.min(dur, berth.stateTimer + effDt);
           const t = berth.stateTimer / dur;
           const ease = t * t * (3 - 2 * t);
@@ -2881,7 +2884,9 @@
             shipObj.wake.visible = true;
             setWakeIntensity(shipObj.wake, 0.45);
           }
-          const dur = 9.0;
+          // S3：横移+外摆合计约 51.1 m，峰值速率 1.5×均速。
+          // 原 9.0 s 时峰值 8.51 m/s，超出港内 6.0 m/s 上限；13.0 s 后峰值 5.90 m/s。
+          const dur = 13.0;
           bulk.stateTimer = Math.min(dur, bulk.stateTimer + effDt);
           const t = bulk.stateTimer / dur;
           const ease = t * t * (3 - 2 * t);
