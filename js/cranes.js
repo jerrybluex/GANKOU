@@ -700,7 +700,8 @@
     const LANE_Z = 2.55; // 东行集卡车道 Z = -47.45 (相对 -50.0)
     const HIGH_DROP = 10.6; // 安全净空吊距：头块顶 17.375m < 门框 18.6m；箱底 19.585m > 船3层箱顶 12.3m
     const TRUCK_DROP = 22.505; // 27.0 - 22.505 - 1.72 = 2.775m 精准贴合半挂车集装箱中心
-    const LOCK_SEC = 0.65;
+    // M8：旋锁到位-闭锁-信号确认按实机 2–4 s 量级取 2.5 s（原 0.65 s 不真实）
+    const LOCK_SEC = 2.5;
 
     const truckSyncEnabled = !spec.apronStaging && !!spec.berthId;
     const isApronStaging = !!spec.apronStaging;
@@ -1359,7 +1360,8 @@
     const gantryH = 20.2; // 真实 5+1 场桥净高（5层箱顶 13.0m，安全横移箱底 >= 14.25m）
     const TROLLEY_Y = gantryH - 0.5; // 19.7m
     const SAFE_DROP = 2.6;
-    const LOCK_SEC = 0.65;
+    // M8：旋锁到位-闭锁-信号确认按实机 2–4 s 量级取 2.5 s（原 0.65 s 不真实）
+    const LOCK_SEC = 2.5;
 
     function addBeam(p1, p2, w, d, mat) {
       const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
@@ -1763,7 +1765,8 @@
     const TROLLEY_Y = gantryH - 0.5; // 19.7m
     const SAFE_DROP = 2.6;
     const TRUCK_DROP = 19.7 - 1.55 - 2.775; // 15.375m 精准对齐南行集卡车箱中心
-    const LOCK_SEC = 0.65;
+    // M8：旋锁到位-闭锁-信号确认按实机 2–4 s 量级取 2.5 s（原 0.65 s 不真实）
+    const LOCK_SEC = 2.5;
 
     function addBeam(p1, p2, w, d, mat) {
       const v1 = new THREE.Vector3(p1[0], p1[1], p1[2]);
