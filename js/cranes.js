@@ -1478,6 +1478,10 @@
       dstSlot: null,
       targetDrop: SAFE_DROP,
       timer: (index * 0.4) % 1.2,
+      // P2 配套：起升速度回落后，纯机械循环仍约 50–80 s；实机台时 15–25 自然箱/h，
+      // 差距主要来自交箱/派工等待。每完成一抓后插入 100–140 s 派工间隔（逐台错相），
+      // 使台时效率落在 16–24 箱/h；不改变任何运动速度。
+      jobIdle: 0,
       teuCount: 84 + index * 11,
     };
 
@@ -1541,7 +1545,9 @@
 
       if (state.phase === 'PICK_JOB') {
         state.timer -= effDt;
-        if (state.timer <= 0) {
+        if (state.jobIdle > 0) {
+          state.jobIdle = Math.max(0, state.jobIdle - effDt);
+        } else if (state.timer <= 0) {
           const isSlotSafeFromSiblings = (slot) => {
             if (!Array.isArray(rtgList)) return true;
             for (let j = 0; j < rtgList.length; j++) {
@@ -1564,6 +1570,7 @@
             state.boxLen = job.srcSlot.len;
             state.gantryTargetZ = job.srcSlot.z;
             state.phase = 'GANTRY_TO_SRC';
+            state.jobIdle = 100 + ((index * 17) % 41); // 下一抓前的派工/交箱等待
           } else {
             state.timer = 1.0;
           }
@@ -1586,10 +1593,11 @@
           state.phase = 'LOWER_SRC';
         }
       } else if (state.phase === 'LOWER_SRC') {
+        // P2：RTG 起升回落实机量级——满载 30 m/min（0.5 m/s）、空载 60 m/min（1.0 m/s）
         const res = stepAxis(state.drop, state.hoistVel, state.targetDrop, effDt, {
-          maxSpeed: 4.6,
-          accel: 2.8,
-          decel: 3.4,
+          maxSpeed: 1.0,
+          accel: 0.5,
+          decel: 0.6,
           creepDist: 1.6,
           creepSpeed: 0.72,
         });
@@ -1616,9 +1624,9 @@
         }
       } else if (state.phase === 'HOIST_SRC') {
         const res = stepAxis(state.drop, state.hoistVel, SAFE_DROP, effDt, {
-          maxSpeed: 3.8,
-          accel: 2.2,
-          decel: 3.0,
+          maxSpeed: 0.5,
+          accel: 0.3,
+          decel: 0.5,
           creepDist: 1.0,
           creepSpeed: 1.1,
         });
@@ -1645,9 +1653,9 @@
         }
       } else if (state.phase === 'LOWER_DST') {
         const res = stepAxis(state.drop, state.hoistVel, state.targetDrop, effDt, {
-          maxSpeed: 3.8,
-          accel: 2.6,
-          decel: 3.2,
+          maxSpeed: 0.5,
+          accel: 0.3,
+          decel: 0.5,
           creepDist: 1.6,
           creepSpeed: 0.7,
         });
@@ -1673,9 +1681,9 @@
         }
       } else if (state.phase === 'HOIST_DST') {
         const res = stepAxis(state.drop, state.hoistVel, SAFE_DROP, effDt, {
-          maxSpeed: 4.6,
-          accel: 2.6,
-          decel: 3.2,
+          maxSpeed: 1.0,
+          accel: 0.5,
+          decel: 0.6,
           creepDist: 1.0,
           creepSpeed: 1.1,
         });
@@ -1711,7 +1719,7 @@
       },
       getTelemetry() {
         return [
-          { label: '运行状态', value: state.active ? '实时抓放倒箱中' : '驻车待命' },
+          { label: '运行状态', value: state.active ? (state.phase === 'PICK_JOB' && state.jobIdle > 0 ? '等待派工/交箱' : '实时抓放倒箱中') : '驻车待命' },
           { label: '负责箱区', value: `${spec.block} 区` },
           { label: '跨距 / 净高', value: `${spec.span} m / ${gantryH} m` },
           { label: '大车坐标 Z', value: `${state.z.toFixed(1)} m` },
