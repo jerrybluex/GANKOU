@@ -875,14 +875,14 @@
           state.assignedTruck.releaseFromCrane();
           state.assignedTruck = null;
         }
-        // 安全收回到高位与车道侧
+        // P1：安全收回段与工作段空载上限对齐（起升 3.0 m/s / 小车 4.5 m/s）
         if (state.dropDist > HIGH_DROP + 0.02) {
-          const h = stepAxis(state.dropDist, state.hoistVel, HIGH_DROP, effDt, { maxSpeed: 4.8, accel: 3.2, decel: 3.6 });
+          const h = stepAxis(state.dropDist, state.hoistVel, HIGH_DROP, effDt, { maxSpeed: 3.0, accel: 3.0, decel: 3.8 });
           state.dropDist = h.pos;
           state.hoistVel = h.vel;
           state.hoistSpeed = Math.abs(h.vel);
         } else if (Math.abs(state.trolleyZ - LANE_Z) > 0.02) {
-          const t = stepAxis(state.trolleyZ, state.trolleyVel, LANE_Z, effDt, { maxSpeed: 5.5, accel: 3.0, decel: 3.5 });
+          const t = stepAxis(state.trolleyZ, state.trolleyVel, LANE_Z, effDt, { maxSpeed: 4.5, accel: 0.9, decel: 1.0 });
           state.trolleyZ = t.pos;
           state.trolleyVel = t.vel;
         }
@@ -931,13 +931,14 @@
 
       if (state.phase === 'BERTH_WAITING') {
         state.phaseLabel = berth.status === 'DOCKED' ? '任务待命就绪' : '泊位换船中 · 岸桥避让待命';
+        // P1：待命避让段同样按工作段空载上限（起升 3.0 m/s / 小车 4.5 m/s）
         if (state.dropDist > HIGH_DROP + 0.02) {
-          const h = stepAxis(state.dropDist, state.hoistVel, HIGH_DROP, effDt, { maxSpeed: 6.2, accel: 3.8, decel: 4.2 });
+          const h = stepAxis(state.dropDist, state.hoistVel, HIGH_DROP, effDt, { maxSpeed: 3.0, accel: 3.0, decel: 3.8 });
           state.dropDist = h.pos;
           state.hoistVel = h.vel;
           state.hoistSpeed = Math.abs(h.vel);
         } else if (Math.abs(state.trolleyZ - LANE_Z) > 0.02) {
-          const t = stepAxis(state.trolleyZ, state.trolleyVel, LANE_Z, effDt, { maxSpeed: 7.4, accel: 3.8, decel: 4.2 });
+          const t = stepAxis(state.trolleyZ, state.trolleyVel, LANE_Z, effDt, { maxSpeed: 4.5, accel: 0.9, decel: 1.0 });
           state.trolleyZ = t.pos;
           state.trolleyVel = t.vel;
           updateSway(effDt, t.accelSign / effDt, 0);
@@ -1529,7 +1530,8 @@
 
       if (!state.active || !yardGrid) {
         if (state.drop > SAFE_DROP + 0.02 && !state.carrying) {
-          const h = stepAxis(state.drop, state.hoistVel, SAFE_DROP, effDt, { maxSpeed: 4.5, accel: 2.8, decel: 3.2 });
+          // P2 残余：非激活安全收回段空载起升同样回落到 60 m/min（1.0 m/s）量级
+          const h = stepAxis(state.drop, state.hoistVel, SAFE_DROP, effDt, { maxSpeed: 1.0, accel: 0.5, decel: 0.6 });
           state.drop = h.pos;
           state.hoistVel = h.vel;
           state.hoistSpeed = Math.abs(h.vel);
@@ -1938,6 +1940,10 @@
       // 交接场桥与 RTG 同属轮胎式场桥，按实机量级修正（大车 130 m/min、小车 70 m/min）
       const gantryCfg = { maxSpeed: 2.2, accel: 2.2, decel: 2.6 };
       const trolleyCfg = { maxSpeed: 1.4, accel: 3.4, decel: 3.8 };
+      // P3：起升按同型 RTG 实机量级修正——满载 33 m/min（0.55 m/s）、空载 66 m/min（1.1 m/s）
+      const hoistMaxSpeed = state.carrying ? 0.55 : 1.1;
+      const hoistAccel = state.carrying ? 0.3 : 0.5;
+      const hoistDecel = state.carrying ? 0.5 : 0.6;
 
       if (state.phase === 'IDLE_WAIT_TRUCK') {
         state.drop = SAFE_DROP;
@@ -1975,9 +1981,9 @@
         }
       } else if (state.phase === 'TRUCK_LOWER') {
         const res = stepAxis(state.drop, state.hoistVel, TRUCK_DROP, effDt, {
-          maxSpeed: state.carrying ? 4.8 : 6.0,
-          accel: 3.2,
-          decel: 4.0,
+          maxSpeed: hoistMaxSpeed,
+          accel: hoistAccel,
+          decel: hoistDecel,
           creepDist: 1.8,
           creepSpeed: 0.78,
         });
@@ -2017,9 +2023,9 @@
         }
       } else if (state.phase === 'TRUCK_HOIST_CLEAR') {
         const res = stepAxis(state.drop, state.hoistVel, SAFE_DROP, effDt, {
-          maxSpeed: state.carrying ? 3.8 : 4.8,
-          accel: 2.6,
-          decel: 3.2,
+          maxSpeed: hoistMaxSpeed,
+          accel: hoistAccel,
+          decel: hoistDecel,
           creepDist: 1.0,
           creepSpeed: 1.1,
         });
@@ -2059,9 +2065,9 @@
         }
       } else if (state.phase === 'BAY_LOWER') {
         const res = stepAxis(state.drop, state.hoistVel, state.targetBayDrop, effDt, {
-          maxSpeed: state.carrying ? 4.8 : 6.0,
-          accel: 3.2,
-          decel: 4.0,
+          maxSpeed: hoistMaxSpeed,
+          accel: hoistAccel,
+          decel: hoistDecel,
           creepDist: 1.6,
           creepSpeed: 0.78,
         });
@@ -2094,9 +2100,9 @@
         }
       } else if (state.phase === 'BAY_HOIST') {
         const res = stepAxis(state.drop, state.hoistVel, SAFE_DROP, effDt, {
-          maxSpeed: state.carrying ? 3.8 : 4.8,
-          accel: 2.6,
-          decel: 3.2,
+          maxSpeed: hoistMaxSpeed,
+          accel: hoistAccel,
+          decel: hoistDecel,
           creepDist: 1.0,
           creepSpeed: 1.1,
         });

@@ -2111,9 +2111,11 @@
     });
     const bootMat = new THREE.MeshStandardMaterial({ color: 0xb82924, roughness: 0.55, metalness: 0.12 });
 
-    const bootGeo = createHullExtrude(length * 0.99, beam * 0.99, 1.48, 0.2);
+    // D1：水线下船底加深到满载吃水 4.2 m（顶面位置不变，外观/干舷不受影响）
+    // 原 depth=1.48 / y=-0.30：顶面 y=1.38、底面 y=-0.50；新 depth=5.18 / y=-4.00：底面 y=-4.20
+    const bootGeo = createHullExtrude(length * 0.99, beam * 0.99, 5.18, 0.2);
     const bootMesh = new THREE.Mesh(bootGeo, bootMat);
-    bootMesh.position.y = -0.30;
+    bootMesh.position.y = -4.00;
     g.add(bootMesh);
 
     const hullGeo = createHullExtrude(length, beam, 3.15, 0.32);
@@ -2377,6 +2379,7 @@
       doneTeu: 0,
       progress: 0,
       turnarounds: 0,
+      // D2/D3：载重吃水偏移（空载 +0.25 m 上浮、满载 -0.25 m 下压）；波浪浮沉见 update 的 bobY
       draftOffset: 0,
       speed: 0,
       stateTimer: 0,
@@ -2430,9 +2433,10 @@
 
       refreshMetrics() {
         const count = berth.getTotalBoxCount();
-        const baseline = shipObj.slots.length * 0.5;
-        const raw = (baseline - count) * 0.025;
-        berth.draftOffset = Math.max(-0.26, Math.min(0.26, raw));
+        // D2：吃水随载货量线性变化——空载上浮 +0.25 m、满载下压 -0.25 m（总变化 0.5 m，
+        // 与 600 t / (1.025×1114 m²) ≈ 0.53 m 同量级）；波浪浮沉 bobY 在外层 update 另加。
+        const loadRatio = berth.fullCapacity > 0 ? Math.max(0, Math.min(1, count / berth.fullCapacity)) : 0;
+        berth.draftOffset = (0.5 - loadRatio) * 0.5;
         berth.movesDone = berth.mission === 'UNLOAD' ? berth.fullCapacity - count : count;
         berth.doneTeu = berth.movesDone * 2;
         berth.progress = Math.min(100, Math.max(0, Math.round((berth.movesDone / berth.fullCapacity) * 100)));
@@ -3019,8 +3023,9 @@
     const accomMat = shipMats.accomMat;
     const bridgeWinMat = shipMats.bridgeWinMat;
 
-    const boot = new THREE.Mesh(createHullExtrude(length * 0.99, beam * 0.99, 0.95, 0.18), bootMat);
-    boot.position.y = -0.25;
+    // D1：水线下船底加深到吃水 4.0 m（顶面 y=0.88 不变，外观不受影响）
+    const boot = new THREE.Mesh(createHullExtrude(length * 0.99, beam * 0.99, 4.52, 0.18), bootMat);
+    boot.position.y = -3.82;
     g.add(boot);
 
     const hull = new THREE.Mesh(createHullExtrude(length, beam, 2.35, 0.22), hullMat);
@@ -3147,8 +3152,9 @@
     const coamingMat = new THREE.MeshStandardMaterial({ color: 0x6f7780, roughness: 0.75 });
     const holdMat = new THREE.MeshStandardMaterial({ color: isCargoFull ? 0x2c3035 : 0x6c6152, roughness: 0.94 });
 
-    const boot = new THREE.Mesh(createHullExtrude(length * 0.985, beam * 0.985, 0.85, 0.16), bootMat);
-    boot.position.y = -0.25;
+    // D1：水线下船底加深到吃水 4.0 m（顶面 y=0.76 不变，外观不受影响）
+    const boot = new THREE.Mesh(createHullExtrude(length * 0.985, beam * 0.985, 4.44, 0.16), bootMat);
+    boot.position.y = -3.84;
     g.add(boot);
 
     const hull = new THREE.Mesh(createHullExtrude(length, beam, 1.8, 0.2), hullMat);
